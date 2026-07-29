@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IU International Marketing — Q2 2026 Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&family=Source+Serif+4:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --iu-cyan: #00F9FF;
+    --iu-black: #1D1D1F;
+    --iu-anthracite: #575E62;
+    --iu-grey: #C7CDD0;
+    --iu-light-grey: #EBEBEB;
+    --iu-cyan-light: #D2FAFB;
+    --white: #FFFFFF;
+    --pending: #E8A317;
+    --pending-light: #FFF4D6;
+    --font-sans: "Source Sans 3", sans-serif;
+    --font-serif: "Source Serif 4", serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:var(--font-sans); background:var(--iu-light-grey); color:var(--iu-black); min-height:100vh; }
+
+  /* HEADER */
+  .header { background:var(--iu-black); padding:16px 40px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; border-bottom:3px solid var(--iu-cyan); }
+  .logo-area { display:flex; align-items:center; gap:16px; }
+  .logo-img { height:52px; width:auto; flex-shrink:0; }
+  .logo-divider { width:1.5px; height:38px; background:var(--iu-cyan); opacity:0.5; }
+  .logo-text h1 { font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--white); line-height:1.3; }
+  .logo-text p { font-size:10px; color:var(--iu-cyan); letter-spacing:0.1em; text-transform:uppercase; font-weight:600; margin-top:2px; }
+  .header-right { display:flex; align-items:center; gap:16px; }
+  .quarter-badge { background:var(--iu-cyan); color:var(--iu-black); font-size:11px; font-weight:900; letter-spacing:0.15em; text-transform:uppercase; padding:6px 14px; }
+  .date-label { color:var(--iu-grey); font-size:11px; letter-spacing:0.06em; }
+
+  /* NAV */
+  .nav-tabs { background:var(--iu-black); display:flex; padding:0 40px; border-bottom:1px solid rgba(255,255,255,0.07); overflow-x:auto; gap:0; }
+  .nav-tab { padding:11px 18px; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--iu-grey); cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; transition:all 0.18s; background:none; border-top:none; border-left:none; border-right:none; position:relative; }
+  .nav-tab:hover { color:var(--white); }
+  .nav-tab.active { color:var(--iu-cyan); border-bottom-color:var(--iu-cyan); }
+  .nav-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--pending); margin-left:6px; vertical-align:middle; animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+
+  /* MAIN */
+  .main { padding:28px 40px; max-width:1600px; margin:0 auto; }
+  .section { display:none; }
+  .section.active { display:block; animation:fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  /* PENDING DATA STYLES */
+  .pending-strip { background:repeating-linear-gradient(45deg, var(--pending-light), var(--pending-light) 12px, #FFEBB8 12px, #FFEBB8 24px); border-left:5px solid var(--pending); padding:14px 18px; margin-bottom:22px; display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+  .pending-label { font-size:9px; font-weight:900; letter-spacing:0.16em; text-transform:uppercase; color:#8A5E00; white-space:nowrap; padding-top:2px; }
+  .pending-text { font-size:12px; font-weight:600; color:var(--iu-black); line-height:1.5; flex:1; min-width:250px; }
+  .pending-chip { display:inline-block; background:var(--pending); color:var(--white); font-size:8.5px; font-weight:900; letter-spacing:0.12em; text-transform:uppercase; padding:3px 8px; margin-left:8px; vertical-align:middle; }
+  .pending-card { background:var(--white); border:2px dashed var(--pending); padding:22px; }
+  .pending-card-title { font-size:10px; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; color:#8A5E00; margin-bottom:12px; }
+  .pending-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .pending-list li { font-size:11.5px; color:var(--iu-anthracite); line-height:1.5; padding-left:14px; position:relative; }
+  .pending-list li::before { content:"○"; position:absolute; left:0; color:var(--pending); font-weight:900; }
+
+  /* EXECUTIVE SUMMARY */
+  .exec-summary { background:var(--iu-black); padding:22px 28px 24px; margin-bottom:24px; position:relative; }
+  .exec-summary::before { content:""; position:absolute; top:0; left:0; width:5px; height:100%; background:var(--iu-cyan); }
+  .exec-title { font-size:10px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--iu-cyan); margin-bottom:14px; margin-left:16px; }
+  .exec-cards { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-left:16px; }
+  .exec-card { background:rgba(255,255,255,0.05); display:flex; flex-direction:column; overflow:hidden; }
+  .exec-card.pending { border:1.5px dashed rgba(232,163,23,0.65); }
+  .exec-card-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 10px; cursor:pointer; user-select:none; gap:8px; }
+  .exec-card-header:hover { background:rgba(255,255,255,0.04); }
+  .exec-card-left { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+  .exec-area-tag { font-size:9px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--iu-cyan); }
+  .exec-headline { font-size:11.5px; font-weight:700; color:var(--white); line-height:1.35; }
+  .exec-toggle { flex-shrink:0; width:20px; height:20px; border:1.5px solid rgba(0,249,255,0.35); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--iu-cyan); font-weight:700; transition:transform 0.22s, background 0.18s; }
+  .exec-card.open .exec-toggle { transform:rotate(45deg); background:var(--iu-cyan); color:var(--iu-black); border-color:var(--iu-cyan); }
+  .exec-kpis { display:flex; gap:6px; padding:0 14px 10px; flex-wrap:wrap; }
+  .exec-kpi { display:flex; align-items:center; gap:5px; padding:3px 8px; background:rgba(255,255,255,0.06); }
+  .exec-kpi-val { font-family:var(--font-serif); font-size:13px; font-weight:700; color:var(--white); }
+  .exec-kpi-lbl { font-size:9px; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:0.07em; }
+  .exec-kpi-delta { font-size:9px; font-weight:700; padding:1px 5px; }
+  .exec-kpi-delta.up { background:rgba(45,164,78,0.2); color:#4ADE80; }
+  .exec-kpi-delta.down { background:rgba(207,34,46,0.2); color:#F87171; }
+  .exec-kpi-delta.pend { background:rgba(232,163,23,0.25); color:#FFD37A; }
+  .exec-body { max-height:0; overflow:hidden; transition:max-height 0.38s cubic-bezier(0.16,1,0.3,1); }
+  .exec-card.open .exec-body { max-height:380px; overflow-y:auto; }
+  .exec-body::-webkit-scrollbar { width:6px; }
+  .exec-body::-webkit-scrollbar-track { background:rgba(255,255,255,0.06); }
+  .exec-body::-webkit-scrollbar-thumb { background:rgba(0,249,255,0.4); }
+  .exec-body { scrollbar-width:thin; scrollbar-color:rgba(0,249,255,0.4) rgba(255,255,255,0.06); }
+  .exec-body-inner { padding:0 14px 14px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; display:flex; flex-direction:column; gap:7px; }
+  .exec-bullet { display:flex; gap:8px; align-items:flex-start; }
+  .exec-bullet-dot { width:4px; height:4px; background:var(--iu-cyan); flex-shrink:0; margin-top:6px; }
+  .exec-bullet p { font-size:11.5px; color:rgba(255,255,255,0.78); line-height:1.6; font-weight:300; }
+  .exec-bullet p strong { color:var(--white); font-weight:700; }
+  .exec-bullet p em { color:var(--iu-cyan); font-style:normal; font-weight:600; }
+  @media (max-width:1100px) { .exec-cards { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:720px)  { .exec-cards { grid-template-columns:1fr 1fr; } }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom:20px; display:flex; align-items:center; gap:14px; }
+  .section-title { font-size:10px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--iu-anthracite); white-space:nowrap; }
+  .section-line { flex:1; height:1px; background:var(--iu-grey); }
+
+  /* KPI CARDS */
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:14px; margin-bottom:24px; }
+  .kpi-card { background:var(--white); padding:18px 18px 16px; position:relative; transition:transform 0.18s; animation:slideUp 0.4s ease both; }
+  .kpi-card:hover { transform:translateY(-2px); }
+  .kpi-card.highlight { background:var(--iu-black); }
+  .kpi-card.highlight .kpi-value { color:var(--iu-cyan); }
+  .kpi-card.highlight .kpi-label { color:var(--iu-grey); }
+  .kpi-card.highlight .kpi-delta { color:rgba(255,255,255,0.45); }
+  .kpi-card.highlight .kpi-area { color:rgba(255,255,255,0.3); }
+  .kpi-accent { position:absolute; top:0; left:0; width:4px; height:100%; }
+  .kpi-value { font-family:var(--font-serif); font-size:30px; font-weight:700; color:var(--iu-black); line-height:1; margin-bottom:5px; padding-left:12px; }
+  .kpi-label { font-size:10px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:var(--iu-anthracite); margin-bottom:6px; padding-left:12px; }
+  .kpi-area { font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--iu-cyan); padding-left:12px; margin-bottom:5px; }
+  .kpi-delta { font-size:11px; font-weight:600; padding-left:12px; }
+  .up { color:#2DA44E; } .down { color:#CF222E; } .neutral { color:var(--iu-anthracite); }
+
+  /* CHART CARDS */
+  .chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:24px; }
+  .chart-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-bottom:24px; }
+  .chart-grid-32 { display:grid; grid-template-columns:3fr 2fr; gap:18px; margin-bottom:24px; }
+  .chart-grid-23 { display:grid; grid-template-columns:2fr 3fr; gap:18px; margin-bottom:24px; }
+  .chart-card { background:var(--white); padding:22px; position:relative; overflow:hidden; }
+  .chart-card-dark { background:var(--iu-black); }
+  .chart-card-dark .card-title { color:var(--iu-grey); }
+  .card-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+  .card-title { font-size:10px; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; color:var(--iu-anthracite); margin-bottom:3px; }
+  .card-area { font-size:9px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--iu-cyan); margin-bottom:4px; }
+  .card-subtitle { font-size:12px; color:var(--iu-grey); font-weight:300; }
+  .card-badge { font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:4px 9px; background:var(--iu-cyan-light); color:var(--iu-black); white-space:nowrap; flex-shrink:0; }
+  .card-badge-dark { background:rgba(0,249,255,0.13); color:var(--iu-cyan); }
+  .chart-container { position:relative; width:100%; }
+  .full-width { margin-bottom:24px; }
+
+  /* FUNNEL */
+  .funnel-container { display:flex; flex-direction:column; gap:7px; padding:4px 0; }
+  .funnel-step { display:flex; align-items:center; gap:12px; }
+  .funnel-label { width:90px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--iu-anthracite); text-align:right; flex-shrink:0; }
+  .funnel-bar-wrap { flex:1; height:38px; background:var(--iu-light-grey); position:relative; overflow:hidden; }
+  .funnel-bar { height:100%; background:var(--iu-cyan); display:flex; align-items:center; padding-left:10px; transition:width 1.1s cubic-bezier(0.16,1,0.3,1); width:0; }
+  .funnel-bar-text { font-family:var(--font-serif); font-size:14px; font-weight:700; color:var(--iu-black); white-space:nowrap; }
+  .funnel-meta { width:100px; text-align:right; flex-shrink:0; }
+  .funnel-cr { font-size:11px; font-weight:700; color:var(--iu-anthracite); }
+  .funnel-drop { font-size:10px; margin-top:1px; font-weight:700; }
+
+  /* PROGRESS */
+  .progress-item { margin-bottom:13px; }
+  .progress-header { display:flex; justify-content:space-between; margin-bottom:5px; }
+  .progress-label { font-size:12px; font-weight:600; color:var(--iu-black); }
+  .progress-value { font-size:12px; font-weight:700; color:var(--iu-black); font-family:var(--font-serif); }
+  .progress-track { height:5px; background:var(--iu-light-grey); overflow:hidden; }
+  .progress-fill { height:100%; background:var(--iu-cyan); transition:width 1s cubic-bezier(0.16,1,0.3,1); width:0; }
+
+  /* TABLE */
+  .data-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .data-table th { font-size:9.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--iu-anthracite); padding:9px 11px; border-bottom:2px solid var(--iu-cyan); text-align:left; background:var(--iu-light-grey); }
+  .data-table td { padding:9px 11px; border-bottom:1px solid var(--iu-light-grey); }
+  .data-table tr:hover td { background:#f0fdfe; }
+  .tag-up { color:#2DA44E; font-weight:700; }
+  .tag-down { color:#CF222E; font-weight:700; }
+  .tag-neutral { color:var(--iu-anthracite); font-weight:600; }
+
+  /* SOCIAL CARDS */
+  .social-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+  .social-card { background:var(--white); padding:18px; }
+  .social-platform { display:flex; align-items:center; gap:9px; margin-bottom:14px; }
+  .social-icon { width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; background:var(--iu-black); color:var(--iu-cyan); flex-shrink:0; }
+  .social-name { font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; }
+  .social-stat-value { font-family:var(--font-serif); font-size:22px; font-weight:700; line-height:1; }
+  .social-stat-label { font-size:9px; color:var(--iu-anthracite); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px; }
+  .social-delta { font-size:10px; font-weight:700; padding:2px 6px; display:inline-block; margin-top:3px; }
+  .social-delta.up { background:rgba(45,164,78,0.11); color:#2DA44E; }
+  .social-delta.down { background:rgba(207,34,46,0.09); color:#CF222E; }
+  .social-delta.flat { background:var(--iu-light-grey); color:var(--iu-anthracite); }
+  .sentiment-bar { margin-top:10px; padding-top:9px; border-top:1px solid var(--iu-light-grey); font-size:10px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+
+  /* REPUTATION */
+  .rep-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .rep-card { background:var(--iu-black); padding:22px; text-align:center; }
+  .rep-score { font-family:var(--font-serif); font-size:46px; font-weight:700; color:var(--iu-cyan); line-height:1; margin-bottom:4px; }
+  .rep-label { font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--iu-grey); margin-bottom:7px; }
+  .rep-delta { font-size:12px; font-weight:700; }
+  .star-row { margin-top:10px; display:flex; justify-content:center; gap:3px; }
+  .star { font-size:15px; }
+  .star.filled { color:var(--iu-cyan); }
+  .star.empty { color:rgba(255,255,255,0.13); }
+
+  /* INSIGHT STRIP */
+  .insight-strip { background:var(--iu-cyan); padding:11px 18px; display:flex; align-items:center; gap:14px; margin-bottom:22px; flex-wrap:wrap; }
+  .insight-label { font-size:9px; font-weight:900; letter-spacing:0.16em; text-transform:uppercase; color:var(--iu-black); white-space:nowrap; }
+  .insight-text { font-size:12px; font-weight:600; color:var(--iu-black); line-height:1.45; }
+
+  /* UPCOMING */
+  .upcoming-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:24px; }
+  .upcoming-card { background:var(--white); padding:18px; border-top:3px solid var(--iu-cyan); }
+  .upcoming-category { font-size:9.5px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--iu-cyan); margin-bottom:10px; }
+  .upcoming-list { list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .upcoming-list li { font-size:11.5px; color:var(--iu-black); line-height:1.45; padding-left:11px; position:relative; }
+  .upcoming-list li::before { content:""; position:absolute; left:0; top:6px; width:5px; height:5px; background:var(--iu-cyan); }
+
+  /* LIGHTBOX */
+  .lightbox-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:999; align-items:center; justify-content:center; padding:36px; }
+  .lightbox-overlay.open { display:flex; }
+  .lightbox-content { background:var(--white); max-width:900px; width:100%; max-height:88vh; overflow-y:auto; padding:32px; position:relative; animation:fadeIn 0.18s ease; }
+  .lightbox-close { position:absolute; top:14px; right:14px; background:var(--iu-black); color:var(--white); border:none; width:30px; height:30px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .lightbox-close:hover { background:var(--iu-cyan); color:var(--iu-black); }
+  .lightbox-title { font-size:10px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--iu-anthracite); margin-bottom:18px; padding-bottom:11px; border-bottom:2px solid var(--iu-cyan); }
+
+  /* DETAIL BTN */
+  .detail-btn { background:none; border:1.5px solid var(--iu-cyan); color:var(--iu-black); font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px; cursor:pointer; transition:all 0.15s; white-space:nowrap; flex-shrink:0; }
+  .detail-btn:hover { background:var(--iu-black); color:var(--iu-cyan); border-color:var(--iu-black); }
+
+  /* OBW */
+  .obw-grid { display:flex; gap:0; align-items:stretch; height:190px; margin-bottom:10px; }
+  .obw-step { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:0 4px 10px; position:relative; }
+  .obw-bar-wrap { width:100%; background:var(--iu-light-grey); flex:1; display:flex; align-items:flex-end; margin-bottom:7px; }
+  .obw-bar { width:100%; background:var(--iu-cyan); transition:height 1s cubic-bezier(0.16,1,0.3,1); height:0; }
+  .obw-step-label { font-size:9px; font-weight:700; text-align:center; color:var(--iu-anthracite); text-transform:uppercase; letter-spacing:0.05em; }
+  .obw-pct { font-family:var(--font-serif); font-size:12px; font-weight:700; color:var(--iu-black); margin-bottom:3px; }
+
+  /* CRM */
+  .crm-metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+  .crm-metric { background:var(--iu-light-grey); padding:14px; text-align:center; }
+  .crm-metric-val { font-family:var(--font-serif); font-size:24px; font-weight:700; line-height:1; }
+  .crm-metric-lbl { font-size:9px; color:var(--iu-anthracite); text-transform:uppercase; letter-spacing:0.08em; margin-top:3px; }
+  .crm-metric-delta { font-size:10px; font-weight:700; margin-top:4px; }
+
+  @media (max-width:900px) {
+    .main { padding:16px 18px; }
+    .header, .nav-tabs { padding-left:18px; padding-right:18px; }
+    .chart-grid-2,.chart-grid-3,.chart-grid-32,.chart-grid-23 { grid-template-columns:1fr; }
+    .social-grid { grid-template-columns:1fr 1fr; }
+    .rep-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-area">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNzkuOTMgMjU2LjUxIj4KICA8IS0tIElVIEludGVybmF0aW9uYWwgVW5pdmVyc2l0eSBvZiBBcHBsaWVkIFNjaWVuY2VzIOKAlCBWZXJ0aWNhbCBXaGl0ZSBMb2dvIC0tPgogIDwhLS0gVmVjdG9yIHBhdGhzIGZyb20gb2ZmaWNpYWwgRVBTIChJbGx1c3RyYXRvciAyNC4zLCAyMDIxKSAtLT4KICA8ZyBmaWxsPSJ3aGl0ZSI+CiAgICA8cGF0aCBkPSJNIDY4Ljg0NSw1MC45MjQgQyA3NC43NzMsNTAuOTI0IDc5LjA3Myw0Ny4wNjEgNzkuMDczLDQxLjY4NSBDIDc5LjA3MywzNi4yNjcgNzQuNzczLDMyLjQ0NyA2OC44NDUsMzIuNDQ3IEMgNjIuOTE2LDMyLjQ0NyA1OC42MTQsMzYuMjY3IDU4LjYxNCw0MS42ODUgQyA1OC42MTQsNDcuMDYxIDYyLjkxNiw1MC45MjQgNjguODQ1LDUwLjkyNCBaIi8+CiAgICA8cGF0aCBkPSJNIDc3LjY1OSwxMTkuMjk2IEwgNTkuOTg2LDExOS4yOTYgTCA1OS45ODYsNTkuNjQ4IEwgNzcuNjU5LDU5LjY0OCBMIDc3LjY1OSwxMTkuMjk2IFoiLz4KICAgIDxwYXRoIGQ9Ik0gMTExLjEwMSwxMjAuNzM5IEMgMTE5LjIzNCwxMjAuNzM5IDEyNC44NDgsMTE2Ljk2MiAxMjkuODI3LDExMS4wMjMgTCAxMzAuMjY1LDExMS4wMjMgTCAxMzEuNTM4LDExOS4yOTYgTCAxNDUuOTU4LDExOS4yOTYgTCAxNDUuOTU4LDU5LjY0OCBMIDEyOC4yODQsNTkuNjQ4IEwgMTI4LjI4NCw5OS4xMjQgQyAxMjQuODM1LDEwMy44MTggMTIyLjEyMCwxMDUuNjgzIDExNy42ODAsMTA1LjY4MyBDIDExMi41NzcsMTA1LjY4MyAxMTAuMjcxLDEwMi45OTcgMTEwLjI3MSw5NC40MTQgTCAxMTAuMjcxLDU5LjY0OCBMIDkyLjU5OSw1OS42NDggTCA5Mi41OTksOTYuNjc5IEMgOTIuNTk5LDExMS41ODYgOTguMTMwLDEyMC43MzkgMTExLjEwMSwxMjAuNzM5IFoiLz4KICAgIDx0ZXh0IHg9IjEzOS45NyIgeT0iMTQ5IgogICAgICBmb250LWZhbWlseT0iJnF1b3Q7U291cmNlIFNhbnMgUHJvJnF1b3Q7LCZxdW90O1NvdXJjZSBTYW5zIDMmcXVvdDssQXJpYWwsc2Fucy1zZXJpZiIKICAgICAgZm9udC1zaXplPSIxMy44IiBmb250LXdlaWdodD0iMzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iMS41Ij5JTlRFUk5BVElPTkFMPC90ZXh0PgogICAgPHRleHQgeD0iMTM5Ljk3IiB5PSIxNzIiCiAgICAgIGZvbnQtZmFtaWx5PSImcXVvdDtTb3VyY2UgU2FucyBQcm8mcXVvdDssJnF1b3Q7U291cmNlIFNhbnMgMyZxdW90OyxBcmlhbCxzYW5zLXNlcmlmIgogICAgICBmb250LXNpemU9IjEzLjgiIGZvbnQtd2VpZ2h0PSIzMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGxldHRlci1zcGFjaW5nPSIxLjUiPlVOSVZFUlNJVFkgT0Y8L3RleHQ+CiAgICA8dGV4dCB4PSIxMzkuOTciIHk9IjE5NSIKICAgICAgZm9udC1mYW1pbHk9IiZxdW90O1NvdXJjZSBTYW5zIFBybyZxdW90OywmcXVvdDtTb3VyY2UgU2FucyAzJnF1b3Q7LEFyaWFsLHNhbnMtc2VyaWYiCiAgICAgIGZvbnQtc2l6ZT0iMTMuOCIgZm9udC13ZWlnaHQ9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9IjEuNSI+QVBQTElFRCBTQ0lFTkNFUzwvdGV4dD4KICA8L2c+Cjwvc3ZnPg==" alt="IU International University of Applied Sciences" class="logo-img">
+    <div class="logo-divider"></div>
+    <div class="logo-text">
+      <h1>International Marketing</h1>
+      <p>Performance Dashboard</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="date-label">April — June 2026</span>
+    <span class="quarter-badge">Q2 2026</span>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('overview',this)">Overview</button>
+  <button class="nav-tab" onclick="showSection('website',this)">Website</button>
+  <button class="nav-tab" onclick="showSection('performance',this)">Perf. Marketing</button>
+  <button class="nav-tab" onclick="showSection('crm',this)">CRM</button>
+  <button class="nav-tab" onclick="showSection('social',this)">Social Media</button>
+  <button class="nav-tab" onclick="showSection('reputation',this)">Reputation & Events</button>
+  <button class="nav-tab" onclick="showSection('upcoming',this)">Upcoming</button>
+</nav>
+
+<main class="main">
+
+<!-- ==================== OVERVIEW ==================== -->
+<section class="section active" id="overview">
+
+  <div class="exec-summary">
+    <div class="exec-title">Executive Summary — Q2 2026 · Click any area to expand</div>
+    <div class="exec-cards">
+
+      <!-- WEBSITE -->
+      <div class="exec-card" id="ec-website">
+        <div class="exec-card-header" onclick="toggleExec('ec-website')">
+          <div class="exec-card-left">
+            <span class="exec-area-tag">Website</span>
+            <span class="exec-headline">Traffic –23% but conversion quality surges — U2A +43.8%, OBW completion recovers +60.9%</span>
+          </div>
+          <div class="exec-toggle">+</div>
+        </div>
+        <div class="exec-kpis">
+          <div class="exec-kpi"><span class="exec-kpi-val">139K</span><span class="exec-kpi-lbl">Users</span><span class="exec-kpi-delta down">–23.1%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">64.6%</span><span class="exec-kpi-lbl">Eng. Rate</span><span class="exec-kpi-delta up">+5.8%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">23.9%</span><span class="exec-kpi-lbl">OBW Entry</span><span class="exec-kpi-delta up">+62.2%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">8.5%</span><span class="exec-kpi-lbl">OBW Complete</span><span class="exec-kpi-delta up">+60.9%</span></div>
+        </div>
+        <div class="exec-body">
+          <div class="exec-body-inner">
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Traffic down, quality up.</strong> 138,617 users (↓ –23.1% QoQ) and 208,625 sessions (↓ –18.3%), but engagement rate rose to <em>64.58%</em> (↑ +5.8%) and pages/session to <em>1.9</em> (+4.7%). New users 79.4%, mobile 53.9% of users. The traffic decline continues the Q1 trend (paid reductions, market re-targeting) while every conversion metric improved.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Conversion rates recovered strongly.</strong> 4,017 users with lead (↑ +1.2%) at U2L <em>2.90%</em> (↑ +31.7% rate QoQ) and 3,019 users with application (↑ +10.5%) at U2A <em>2.18%</em> (↑ +43.8% rate QoQ) — reversing the Q1 rate declines.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>OBW turnaround.</strong> Entry rate <em>23.89%</em> (↑ +62.2% vs previous year). Overall Step 1→Submission completion recovered to <em>8.5%</em> (↑ +60.9% QoQ) after the Q1 collapse to 5.2%. Step 1→2 now 41.8% proceed (↑ +20.7%), Step 4→Submission 34.9% (↑ +23.1%) — the running Step-4 document-upload A/B test targets exactly this friction point.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Q2 launches:</strong> Syntea pre-sales chatbot reactivated on iu.org · German language course page &amp; content · Application Thanks and Contract Signing page revamps · OBW &amp; lead form field-level formatting clean-up.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE MARKETING -->
+      <div class="exec-card" id="ec-perf">
+        <div class="exec-card-header" onclick="toggleExec('ec-perf')">
+          <div class="exec-card-left">
+            <span class="exec-area-tag">Performance Marketing</span>
+            <span class="exec-headline">SEO quality up (CTR 3.2%, position +1.6) — Koop spend +39%, 1st conversions +31%</span>
+          </div>
+          <div class="exec-toggle">+</div>
+        </div>
+        <div class="exec-kpis">
+          <div class="exec-kpi"><span class="exec-kpi-val">84,580</span><span class="exec-kpi-lbl">Organic Clicks</span><span class="exec-kpi-delta down">–8.2%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">3.2%</span><span class="exec-kpi-lbl">CTR</span><span class="exec-kpi-delta up">was 2.8%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">€26,123</span><span class="exec-kpi-lbl">Koop Ads Spend</span><span class="exec-kpi-delta up">+39%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">+31%</span><span class="exec-kpi-lbl">Koop 1st Conv.</span><span class="exec-kpi-delta up">958 → 1,248</span></div>
+        </div>
+        <div class="exec-body">
+          <div class="exec-body-inner">
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>SEO: quality metrics keep improving, volume structurally lower.</strong> Organic clicks <em>84,580</em> (↓ –8.2% vs prior 3 months), but CTR rose from 2.8% to <em>3.2%</em> and average position improved by 1.61 to <em>12.08</em>. Impressions fell –19.8% to 2.64M — consistent with the specialised portfolio's lower broad-match demand. Non-brand and institutional SOV: stable.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>AI Search SOV: broad-based prompt losses.</strong> All 12 tracked prompts lost mention and/or citation share Q1→Q2 — including transactional prompts ("bachelors in AI in Germany" mention 62.8% → 29.2%) and institutional ones ("best accredited universities" 11.7% → 0%). Lower-funnel SOV –2.34% QoQ, attributed to the new portfolio. Content response: Master's in Germany cost &amp; Business Administration guides published, CS/AI expert articles in the pipeline, PDP FAQs refreshed.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Koop: volume recovery driven by Keystone.</strong> Spend <em>€26,123</em> (↑ +39% QoQ as Keystone free months ended in April; still 49% under planned YTD budget). 1st conversions ↑ +31% (958 → 1,248), primarily from IU's inclusion on a new Germany-focused Keystone content page. 1st Conv → Late App CVR at <em>1.4%</em> (Q1: 2.41%) — but the June Keystone volume hasn't reached its 30-day cut-off yet, so this will mature. Later-funnel share YTD: Deposit 8% · Aw. Payment 10.5% · Aw. Visa 7.2%. Top ad markets: 🇳🇬 Nigeria, 🇵🇰 Pakistan, 🇬🇭 Ghana, 🇧🇩 Bangladesh, 🇰🇪 Kenya. Studyportals renegotiation ongoing.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM -->
+      <div class="exec-card" id="ec-crm">
+        <div class="exec-card-header" onclick="toggleExec('ec-crm')">
+          <div class="exec-card-left">
+            <span class="exec-area-tag">CRM</span>
+            <span class="exec-headline">Sends +64% with conversions +10.7% — engagement rates soften, unsubscribes –36.5%</span>
+          </div>
+          <div class="exec-toggle">+</div>
+        </div>
+        <div class="exec-kpis">
+          <div class="exec-kpi"><span class="exec-kpi-val">462K</span><span class="exec-kpi-lbl">Emails Sent</span><span class="exec-kpi-delta up">+63.7%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">29.8%</span><span class="exec-kpi-lbl">Open Rate</span><span class="exec-kpi-delta down">–15.4%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">2.8%</span><span class="exec-kpi-lbl">Sent-to-CVR</span><span class="exec-kpi-delta up">+6.6%</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">1,486</span><span class="exec-kpi-lbl">Conversions</span><span class="exec-kpi-delta up">+10.7%</span></div>
+        </div>
+        <div class="exec-body">
+          <div class="exec-body-inner">
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Volume rebounded strongly.</strong> 462,226 sends (↑ +63.7% QoQ vs 282,392 in Q1). Delivered rate held at <em>98.6%</em>. Bounce rate rose to 1.40% (↑ +32.1%) — hardbounce 0.21%, softbounce 1.17% — worth monitoring as volume scales.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Engagement rates softened with higher volume, but conversion held.</strong> Open rate <em>29.8%</em> (↓ –15.4%), click rate 3.9% (↓ –21.2%), CTOR 13.0% (↓ –6.9%). Yet sent-to-CVR improved to <em>2.8%</em> (↑ +6.6%) and absolute conversions grew to <em>1,486</em> (↑ +10.7%). L-to-SOA-A CVR jumped +33.1% to 6.8%. Unsubscribe rate fell –36.5% to 0.8% — the Q1 mitigations are working.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Database quality keeps improving.</strong> High-intent share <em>76.5%</em> (+8.5pp), low-intent 4.0% (–1.0pp), Koop share 10.5% (–6.5pp). Watch-outs: A-to-ConR-DefC CVR –16.6%, A-to-AwVisa CVR –51.9%.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Highlights:</strong> Top standalone "Study Path Selection" (92.8% open / 41.4% click, 111 sends). SOA transaction mail sent-to-CVR 11.1% → <em>14.2%</em> (+28%) — strongest core-journey gain. New automations: Max. Contract Extension, Contract Cancellation, 2× Health Insurance journeys. Standalones: 6 PreSales (Q1: 1), 24 AfterSales (Q1: 16).</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIAL MEDIA -->
+      <div class="exec-card" id="ec-social">
+        <div class="exec-card-header" onclick="toggleExec('ec-social')">
+          <div class="exec-card-left">
+            <span class="exec-area-tag">Social Media</span>
+            <span class="exec-headline">Engagement normalises after Q1 spikes — YouTube views +96.4%, watch time +33.3%</span>
+          </div>
+          <div class="exec-toggle">+</div>
+        </div>
+        <div class="exec-kpis">
+          <div class="exec-kpi"><span class="exec-kpi-val">+96.4%</span><span class="exec-kpi-lbl">YT Views</span><span class="exec-kpi-delta up">QoQ</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">–40.9%</span><span class="exec-kpi-lbl">IG Engagement</span><span class="exec-kpi-delta down">QoQ</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">–88.8%</span><span class="exec-kpi-lbl">LI Engagement</span><span class="exec-kpi-delta down">QoQ</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">94.4</span><span class="exec-kpi-lbl">LI Sentiment</span><span class="exec-kpi-delta up">Very positive</span></div>
+        </div>
+        <div class="exec-body">
+          <div class="exec-body-inner">
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>YouTube is the Q2 growth story.</strong> Views nearly doubled to <em>106,244</em> (↑ +96.4%) and watch time rose +33.3% to 400h — with 20 videos published (+17.6%). But engagement fell –74.2% and inbox sentiment turned <em>very negative (14.3/100)</em>, with visa/admissions frustration surfacing in comments.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>LinkedIn normalised after the exceptional Q1.</strong> Only 2 posts (↓ –75%) led to engagement –88.8% and impressions –75.5% — a volume effect, not a quality problem: engagement rate remains the strongest of all channels at <em>12.6%</em> per impression, sentiment very positive (94.4/100), and the Oxford/Oriel carousel alone delivered 6,883 impressions and 1,464 engagements. Followers still grew +0.7%.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Instagram: fewer posts, deeper resonance.</strong> Engagement –40.9% on –20.8% fewer posts (42), but engagement rate per view <em>rose +10.4%</em> and saves grew +36.2% — content resonates despite reach –24.2%. Net follower loss of 962 (–2.1%). Carousels grew +46.2% as format.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Facebook stable at low volume.</strong> 31 posts (+19.2%), views –19.4%, engagement –27.3%. Sentiment fairly positive (71.4/100). Followers –0.8% at 50,117.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Top content across channels:</strong> Oxford / Oriel College Certification Programme (IG + LI), Accommodation in Cologne guide (FB + IG), Gerling Campus reel, exam-day explainer (FB + YT). Student-life and career-support content continues to outperform.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPUTATION & EVENTS -->
+      <div class="exec-card" id="ec-rep">
+        <div class="exec-card-header" onclick="toggleExec('ec-rep')">
+          <div class="exec-card-left">
+            <span class="exec-area-tag">Reputation &amp; Events</span>
+            <span class="exec-headline">Ratings stabilise — 60% of reviews ≤2★ (was 63%), Berlin/Bad Honnef gap widens</span>
+          </div>
+          <div class="exec-toggle">+</div>
+        </div>
+        <div class="exec-kpis">
+          <div class="exec-kpi"><span class="exec-kpi-val">3.7</span><span class="exec-kpi-lbl">Google Berlin</span><span class="exec-kpi-delta up">±0.0</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">3.0</span><span class="exec-kpi-lbl">Google Bad Honnef</span><span class="exec-kpi-delta up">±0.0</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">3.8</span><span class="exec-kpi-lbl">Trustpilot</span><span class="exec-kpi-delta down">–0.1</span></div>
+          <div class="exec-kpi"><span class="exec-kpi-val">60%</span><span class="exec-kpi-lbl">Reviews ≤2★</span><span class="exec-kpi-delta up">was 63%</span></div>
+        </div>
+        <div class="exec-body">
+          <div class="exec-body-inner">
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Scores held for the first time in several quarters.</strong> Google Berlin <em>3.7</em> (±0.0 QoQ), Google Bad Honnef <em>3.0</em> (±0.0), Trustpilot <em>3.8</em> (↓ –0.1). 85 new Google reviews in Q2 (–10%), of which <em>60.0% were ≤2★</em> — an improvement from 63% in Q1. Monthly average rating improved: Q2 months averaged 2.9 / 2.0 / 2.1 vs Q1's 2.8 / 1.6 / 1.8.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Stark campus divide.</strong> Berlin reviews skew positive (23× 5★ vs 16× 1★); Bad Honnef is heavily negative (34× 1★, only 4× 5★). Review volume declined through the quarter: 42 in April → 17 in June.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Negative themes</strong> (derived from Q2 review texts): slow/absent communication (emails unanswered for weeks) · billing &amp; fee disputes · document evaluation and admissions delays · aggressive sales follow-up after brochure downloads. <strong>Positive themes:</strong> flexibility alongside work/family · online platform quality (incl. Syntea) · accreditation &amp; recognition · supportive professors and study coaches.</p></div>
+            <div class="exec-bullet"><div class="exec-bullet-dot"></div><p><strong>Q2 Events:</strong> Game Night (12.06, on campus, <em>55</em> participants — even DE/INT mix) · 1:1 Speed Networking with DACH team (<em>60</em> students) · Alumni Meet-Up (4 highly engaged alumni, testimonial content generated) · 3× Online Networking Sessions (~<em>70</em> attendees total).</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Funnel KPIs -->
+  <div class="section-header"><span class="section-title">Funnel Headline KPIs</span><div class="section-line"></div></div>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="animation-delay:0.04s">
+      <div class="kpi-accent" style="background:#CF222E"></div>
+      <div class="kpi-area">All Channels</div>
+      <div class="kpi-value">11,484</div>
+      <div class="kpi-label">SOA — Top of Funnel</div>
+      <div class="kpi-delta down">↓ –20.1% QoQ*</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.08s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">All Channels · Funnel</div>
+      <div class="kpi-value">4,395</div>
+      <div class="kpi-label">Leads (all channels)</div>
+      <div class="kpi-delta up">↑ +11.1% QoQ*</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.12s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">All Channels</div>
+      <div class="kpi-value">4,032</div>
+      <div class="kpi-label">Early Applications</div>
+      <div class="kpi-delta up">↑ +12.2% QoQ*</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.16s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">All Channels</div>
+      <div class="kpi-value">671</div>
+      <div class="kpi-label">Late Applications</div>
+      <div class="kpi-delta up">↑ +7.2% QoQ*</div>
+    </div>
+    <div class="kpi-card highlight" style="animation-delay:0.20s">
+      <div class="kpi-accent" style="background:var(--iu-cyan)"></div>
+      <div class="kpi-area">All Channels</div>
+      <div class="kpi-value">107</div>
+      <div class="kpi-label">Deposits Received</div>
+      <div class="kpi-delta">B2C: 79 · B2A: 28</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.24s">
+      <div class="kpi-accent" style="background:var(--iu-cyan)"></div>
+      <div class="kpi-area">Website</div>
+      <div class="kpi-value">139K</div>
+      <div class="kpi-label">Website Users</div>
+      <div class="kpi-delta down">↓ –23.1% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.28s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website</div>
+      <div class="kpi-value">64.6%</div>
+      <div class="kpi-label">Engagement Rate</div>
+      <div class="kpi-delta up">↑ +5.8% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.32s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · OBW</div>
+      <div class="kpi-value">8.5%</div>
+      <div class="kpi-label">OBW Completion</div>
+      <div class="kpi-delta up">↑ +60.9% QoQ</div>
+    </div>
+  </div>
+  <div style="font-size:10.5px;color:var(--iu-anthracite);margin:-14px 0 22px;font-style:italic">* Funnel volumes from the B2C INT + MS INT funnel export (cutoff ≤ 28, excl. strategic partners). QoQ percentages calculated from the Q1/Q2 quarter totals in that export. Note: this source differs from the funnel source used in the Q1 dashboard, so volumes are not comparable with the previously reported Q1 headline figures.</div>
+
+  <!-- Funnel + Country -->
+  <div class="chart-grid-32">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">All Channels</div>
+          <div class="card-title">Conversion Funnel — Q2 2026</div>
+          <div class="card-subtitle">SOA → Deposits: step-by-step progression vs Q1</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('funnelDetail')">Detail View</button>
+      </div>
+      <div class="funnel-container" id="funnelViz"></div>
+    </div>
+    <div class="chart-card chart-card-dark">
+      <div class="card-header">
+        <div>
+          <div class="card-area" style="color:rgba(0,249,255,0.7)">Geographic Performance</div>
+          <div class="card-title">Top Country Movers QoQ</div>
+          <div class="card-subtitle" style="color:rgba(255,255,255,0.35)">% change in website users by market</div>
+        </div>
+        <span class="card-badge card-badge-dark">QoQ %</span>
+      </div>
+      <div class="chart-container" style="height:195px"><canvas id="countryChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Channel + Social -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Website · All Channels</div>
+          <div class="card-title">Channel U2L Conversion Rates</div>
+          <div class="card-subtitle">User-to-Lead rates by channel — Q2 2026</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('channelDetail')">Full Table</button>
+      </div>
+      <div class="chart-container" style="height:220px"><canvas id="channelU2LChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Social Media</div>
+          <div class="card-title">Social Media Engagement QoQ Change</div>
+          <div class="card-subtitle">% change in total engagement per platform</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:220px"><canvas id="socialOverviewChart"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== WEBSITE ==================== -->
+<section class="section" id="website">
+
+  <div class="section-header"><span class="section-title">Website Performance — Q2 2026</span><div class="section-line"></div></div>
+
+  <div class="insight-strip">
+    <span class="insight-label">Website · Key Signal</span>
+    <span class="insight-text">Traffic fell –23.1% QoQ to 138,617 users, but every conversion metric improved: U2L rate up +31.7% to 2.90%, U2A rate up +43.8% to 2.18%, OBW overall completion up +60.9% to 8.5%. Engagement rate rose to 64.58% (+5.8%), pages/session to 1.9 (+4.7%). New users 79.4%, mobile 53.9%. The quality-over-volume pattern that began in Q1 is now paying off in conversion.</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="animation-delay:0.04s">
+      <div class="kpi-accent" style="background:var(--iu-cyan)"></div>
+      <div class="kpi-area">Website · Traffic</div>
+      <div class="kpi-value">138,617</div>
+      <div class="kpi-label">Users</div>
+      <div class="kpi-delta down">↓ –23.1% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.08s">
+      <div class="kpi-accent" style="background:var(--iu-cyan)"></div>
+      <div class="kpi-area">Website · Traffic</div>
+      <div class="kpi-value">208,625</div>
+      <div class="kpi-label">Sessions</div>
+      <div class="kpi-delta down">↓ –18.3% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.12s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · Engagement</div>
+      <div class="kpi-value">64.58%</div>
+      <div class="kpi-label">Engagement Rate</div>
+      <div class="kpi-delta up">↑ +5.8% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.16s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · Engagement</div>
+      <div class="kpi-value">1.9</div>
+      <div class="kpi-label">Pages per Session</div>
+      <div class="kpi-delta up">↑ +4.7% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.20s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · Conversions</div>
+      <div class="kpi-value">4,017</div>
+      <div class="kpi-label">Users with Lead (U2L 2.90%)</div>
+      <div class="kpi-delta up">↑ +1.2% vol. · +31.7% U2L rate QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.24s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · Conversions</div>
+      <div class="kpi-value">3,019</div>
+      <div class="kpi-label">Users with App (U2A 2.18%)</div>
+      <div class="kpi-delta up">↑ +10.5% vol. · +43.8% U2A rate QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.28s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · OBW</div>
+      <div class="kpi-value">23.89%</div>
+      <div class="kpi-label">OBW Entry Rate</div>
+      <div class="kpi-delta up">↑ +62.2% vs previous year</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.32s">
+      <div class="kpi-accent" style="background:#2DA44E"></div>
+      <div class="kpi-area">Website · OBW</div>
+      <div class="kpi-value">8.5%</div>
+      <div class="kpi-label">OBW Step1→Submission</div>
+      <div class="kpi-delta up">↑ +60.9% QoQ</div>
+    </div>
+    <div class="kpi-card" style="animation-delay:0.36s">
+      <div class="kpi-accent" style="background:var(--iu-grey)"></div>
+      <div class="kpi-area">Website · Traffic</div>
+      <div class="kpi-value">79.4%</div>
+      <div class="kpi-label">New Users</div>
+      <div class="kpi-delta neutral">Mobile: 53.9% of users</div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Website · OBW</div>
+          <div class="card-title">OBW Funnel — Detailed Analysis</div>
+          <div class="card-subtitle">Open-funnel progression &amp; QoQ change</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('obwErrors')">Errors &amp; Uploads</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Stage / Transition</th><th>Q2 Value</th><th>QoQ Change</th><th>Assessment</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OBW Entry Rate</strong></td>
+            <td>23.89% of site users</td>
+            <td class="tag-up">↑ +62.2% vs prev. year</td>
+            <td>Consistently above previous-year trend across the whole quarter</td>
+          </tr>
+          <tr>
+            <td><strong>OA Step 1 volume</strong></td>
+            <td>33.1k users</td>
+            <td class="tag-down">↓ –30.5% QoQ</td>
+            <td>Lower entry volume, in line with traffic decline</td>
+          </tr>
+          <tr>
+            <td><strong>Step 1 → Step 2</strong></td>
+            <td>41.8% proceed</td>
+            <td class="tag-up">↑ +20.7% QoQ</td>
+            <td>Q1's largest friction point — clearly improving</td>
+          </tr>
+          <tr>
+            <td><strong>Step 2 → Step 3</strong></td>
+            <td>63.8% proceed</td>
+            <td class="tag-up">↑ +7.9% QoQ</td>
+            <td>Improving</td>
+          </tr>
+          <tr>
+            <td><strong>Step 3 → Step 4</strong></td>
+            <td>91.2% proceed</td>
+            <td class="tag-up">↑ +0.4% QoQ</td>
+            <td>Strongest transition — near-full progression</td>
+          </tr>
+          <tr>
+            <td><strong>Step 4 → Submission</strong></td>
+            <td>34.9% proceed</td>
+            <td class="tag-up">↑ +23.1% QoQ</td>
+            <td>Still the biggest single leak — Step-4 A/B test running (target ~39%)</td>
+          </tr>
+          <tr style="background:rgba(45,164,78,0.06)">
+            <td><strong>Overall Step 1 → Submission</strong></td>
+            <td><strong>8.5% completion</strong></td>
+            <td class="tag-up">↑ +60.9% QoQ</td>
+            <td>Strong recovery from Q1's 5.2% — 2.8k applications (↑ +11.9%)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;padding:11px 13px;background:var(--iu-cyan-light);font-size:11.5px;color:var(--iu-black);line-height:1.55">
+        <strong>Context &amp; next steps:</strong> Only 33.8% of users reaching Step 4 submit (~1,820 applicants/month lost at the final step). The running A/B test (18 June – mid-August) removes optional document fields (CV, English proficiency, work experience) and shortens instructional copy — primary KPI: Step 4 submission rate +15% (33.8% → ~39%). Top error fields: study programme dropdown, study start date, degree. See "Errors &amp; Uploads" for the full breakdown.
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Website · Country Performance</div>
+          <div class="card-title">Country Conversion Leaders — Q2 2026</div>
+          <div class="card-subtitle">Best performers by category (&gt;500 users)</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('countryDetail')">Full Country Table</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:var(--iu-light-grey);padding:13px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">Most Users &amp; Most Apps</div>
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">🇰🇪 Kenya</div>
+          <div style="font-size:10.5px;color:var(--iu-anthracite);margin-top:3px">13,286 users (↓ –13.7%) · 344 with app (↑ +17.4%)</div>
+        </div>
+        <div style="background:var(--iu-light-grey);padding:13px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">Most Users with Lead</div>
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">🇮🇳 India</div>
+          <div style="font-size:10.5px;color:var(--iu-anthracite);margin-top:3px">455 with lead (↑ +10.4%) · U2L 3.77% (↑ +11.4%)</div>
+        </div>
+        <div style="background:var(--iu-light-grey);padding:13px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">Best U2A</div>
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">🇧🇩 Bangladesh</div>
+          <div style="font-size:10.5px;color:var(--iu-anthracite);margin-top:3px">U2A 7.85% (↑ +18.4%) · 2,727 users (↑ +31.0%)</div>
+        </div>
+        <div style="background:var(--iu-light-grey);padding:13px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">Best U2L</div>
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">🇲🇦 Morocco</div>
+          <div style="font-size:10.5px;color:var(--iu-anthracite);margin-top:3px">Best U2L of all &gt;500-user markets</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="padding:9px 12px;background:#E0FAD2;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;font-weight:600">Strong growers</span>
+          <span style="font-size:11px;font-weight:700;color:#2DA44E">🇦🇿 Azerbaijan +74.7% · 🇦🇪 UAE +48.1% · 🇱🇧 Lebanon +39.8% · 🇧🇩 Bangladesh +31.0%</span>
+        </div>
+        <div style="padding:9px 12px;background:#FAECFB;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;font-weight:600">Sharp decliners</span>
+          <span style="font-size:11px;font-weight:700;color:#CF222E">🇿🇼 Zimbabwe –74.0% · 🇪🇬 Egypt –66.0% · 🇺🇸 US –55.6% · 🇮🇩 Indonesia –51.3%</span>
+        </div>
+        <div style="padding:9px 12px;background:var(--iu-light-grey);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;font-weight:600">Core markets</span>
+          <span style="font-size:11px;font-weight:700;color:var(--iu-anthracite)">🇮🇳 India –0.9% · 🇩🇪 Germany –11.5% · 🇵🇰 Pakistan +9.2% (U2L 5.56%)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card full-width">
+    <div class="card-header">
+      <div>
+        <div class="card-area">Website · Channel Performance</div>
+        <div class="card-title">Channel Breakdown — Traffic, Leads &amp; Conversion</div>
+        <div class="card-subtitle">Q2 2026 · Top acquisition channels (full 17-channel table in detail view)</div>
+      </div>
+      <button class="detail-btn" onclick="openLightbox('channelDetail')">Full Table</button>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Channel</th><th>Users</th><th>Users QoQ</th><th>Leads</th><th>Leads QoQ</th><th>U2L</th><th>U2L QoQ</th><th>Apps</th><th>U2A</th><th>U2A QoQ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>SEO</strong></td><td>53,865</td><td class="tag-down">–1.6%</td><td>1,836</td><td class="tag-up">+6.9%</td><td>3.41%</td><td class="tag-up">+8.6%</td><td>951</td><td>1.77%</td><td class="tag-up">+36.6%</td></tr>
+        <tr><td><strong>Brand Direct</strong></td><td>34,347</td><td class="tag-down">–26.8%</td><td>615</td><td class="tag-up">+17.8%</td><td>1.79%</td><td class="tag-up">+60.9%</td><td>867</td><td>2.52%</td><td class="tag-up">+44.6%</td></tr>
+        <tr><td><strong>SEA Generic Google</strong></td><td>30,151</td><td class="tag-down">–47.7%</td><td>508</td><td class="tag-down">–7.5%</td><td>1.68%</td><td class="tag-up">+76.8%</td><td>271</td><td>0.9%</td><td class="tag-up">+63.9%</td></tr>
+        <tr><td><strong>Referral</strong></td><td>8,350</td><td class="tag-down">–27.5%</td><td>262</td><td class="tag-down">–45.3%</td><td>3.14%</td><td class="tag-down">–24.6%</td><td>113</td><td>1.35%</td><td class="tag-down">–11.9%</td></tr>
+        <tr><td><strong>CRM</strong></td><td>8,058</td><td class="tag-up">+9.1%</td><td>149</td><td class="tag-neutral">0.0%</td><td>1.85%</td><td class="tag-down">–8.3%</td><td>596</td><td class="tag-up">7.4% ★</td><td class="tag-up">+2.3%</td></tr>
+        <tr><td><strong>Koop</strong></td><td>4,635</td><td class="tag-up">+0.9%</td><td>365</td><td class="tag-down">–6.6%</td><td class="tag-up">7.87% ★</td><td class="tag-down">–7.5%</td><td>168</td><td>3.62%</td><td class="tag-up">+8.8%</td></tr>
+        <tr><td><strong>AI Referral</strong></td><td>4,430</td><td class="tag-up">+32.4%</td><td>240</td><td class="tag-up">+29.0%</td><td>5.42%</td><td class="tag-down">–2.5%</td><td>110</td><td>2.48%</td><td class="tag-down">–6.6%</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;padding:10px 13px;background:var(--iu-light-grey);font-size:11.5px;color:var(--iu-anthracite);line-height:1.55">
+      <strong style="color:var(--iu-black)">Read:</strong> SEO is now the largest channel and the only top-3 channel to hold users (–1.6%) while growing leads (+6.9%). SEA Generic users halved (–47.7%) but conversion rates improved sharply (U2L +76.8%, U2A +63.9%) — fewer, better-qualified paid users. AI Referral continues its rise: users +32.4%, leads +29.0%, now at a U2L of 5.42% — second only to Koop.
+    </div>
+  </div>
+
+  <!-- A/B Tests & Projects -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Website · A/B Testing</div>
+          <div class="card-title">A/B Test Results — Q2 2026</div>
+          <div class="card-subtitle">CRO experiments and findings</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:14px;background:var(--iu-light-grey);border-left:3px solid #2DA44E">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:5px">Above-the-fold Hero PDP Optimisation (5 PDPs · 4 Mar – 15 Apr)</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.55">New hero design, updated CTA copy, bullet points instead of paragraphs. <strong>Won on engagement</strong> (hero CTA click-through up significantly, admissions content interaction up on all programmes) but <strong>underperformed on conversion</strong> — lead form rates lower in 4 of 5 programmes. Interpretation: earlier self-qualification → smaller but potentially more qualified pool. <strong>Decision: partial rollout</strong> — keep LF CTA, adopt bullet-point hero description.</div>
+        </div>
+        <div style="padding:14px;background:var(--iu-light-grey);border-left:3px solid var(--iu-grey)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:5px">Two-Step Lead Form (Home &amp; Catalogue)</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.55">Primary KPI (U2L) <strong>flat</strong> across pages and devices. One directional positive: catalogue leads in the variant converted to early apps +14.5% (96% confidence, small sample). Confirms sequencing isn't the barrier — friction sits in specific fields (study programme dropdown, qualifying questions, phone prefix). <strong>Decision: no rollout.</strong></div>
+        </div>
+        <div style="padding:14px;background:var(--iu-cyan-light);border-left:3px solid var(--iu-cyan)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:5px">▶ Running: OBW Step 4 — Document Upload (18 Jun – mid-Aug)</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.55">Removing optional document fields and shortening copy on the final step. Primary KPI: Step 4 submission rate +15% (33.8% → ~39%). Guardrail: post-submission document requests from admissions.</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Website · Projects Launched</div>
+          <div class="card-title">Q2 Website Launches</div>
+          <div class="card-subtitle">New features and pages delivered in Q2</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:12px;background:var(--iu-cyan-light);border-left:3px solid var(--iu-cyan)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:4px">Syntea Pre-Sales Chatbot Reactivated</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">The Syntea pre-sales chatbot is live again on iu.org.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:4px">German Language Course Page</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">New page and supporting content launched on iu.org.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:4px">Application Thanks &amp; Contract Signing Revamps</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">"Next Steps" content pages revamped for applicants.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;color:var(--iu-black);margin-bottom:4px">OBW &amp; Lead Form Field Clean-Up</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Field-level formatting improvements addressing known error-prone fields.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== PERFORMANCE MARKETING (PENDING) ==================== -->
+<section class="section" id="performance">
+
+  <div class="section-header"><span class="section-title">Performance Marketing — SEO &amp; Koop</span><div class="section-line"></div></div>
+
+  <div class="insight-strip">
+    <span class="insight-label">Perf. Marketing · Key Signal</span>
+    <span class="insight-text">SEO: search quality keeps improving — CTR up from 2.8% to 3.2%, average position up 1.61 to 12.08 — while clicks (–8.2%) and impressions (–19.8%) reflect the specialised portfolio. AI Search SOV declined across all 12 tracked prompts. Koop: spend +39% to €26,123 as Keystone free months ended; 1st conversions +31% (958 → 1,248) driven by a new Germany-focused Keystone content page. Late-app CVR reads 1.4% (Q1: 2.41%) but June volume hasn't matured past the 30-day cut-off yet.</span>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">SEO · Organic Search</div>
+          <div class="card-title">Organic Search Performance</div>
+          <div class="card-subtitle">Q2 2026 vs prior 3 months · Google Search Console</div>
+        </div>
+        <span class="card-badge">SEO</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:4px">
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">Clicks</span><span class="progress-value">84,580 <span class="down" style="font-size:10px">↓ –8.2% (was 92,180)</span></span></div>
+          <div class="progress-track"><div class="progress-fill anim-progress" style="--target:78%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">Click-Through Rate (CTR)</span><span class="progress-value">3.2% <span class="up" style="font-size:10px">↑ +0.4pp (was 2.8%)</span></span></div>
+          <div class="progress-track"><div class="progress-fill anim-progress" style="--target:64%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">Average Position</span><span class="progress-value">12.08 <span class="up" style="font-size:10px">↑ improved by 1.61 (was 13.69)</span></span></div>
+          <div class="progress-track"><div class="progress-fill anim-progress" style="--target:66%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">Impressions</span><span class="progress-value">2.64M <span class="down" style="font-size:10px">↓ –19.8% (was 3.29M)</span></span></div>
+          <div class="progress-track"><div class="progress-fill anim-progress" style="background:var(--iu-grey);--target:55%"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:11px 13px;background:var(--iu-cyan-light);font-size:11.5px;color:var(--iu-anthracite);line-height:1.55">
+        <strong style="color:var(--iu-black)">Interpretation:</strong> The pattern continues from Q1 — fewer but better-qualified impressions, with CTR and position improving for a second consecutive quarter. <strong style="color:var(--iu-black)">Content actions in Q2:</strong> Master's in Germany cost guide · Business Administration in Germany guide · Best universities in Germany for computer science · expert-written CS articles (publication pending) · PDP FAQs refreshed · alternative path to BSc Cyber Security added on PDPs.
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">SEO · AI Search Share of Voice</div>
+          <div class="card-title">AI Search Share of Voice (SOV)</div>
+          <div class="card-subtitle">Mention &amp; citation rate — AthenaHQ, Q1 → Q2</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('sovDetail')">Full SOV Table</button>
+      </div>
+      <div style="margin-bottom:11px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--iu-anthracite);margin-bottom:8px">Status Overview by Funnel Level</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="padding:9px 12px;background:var(--iu-light-grey);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:600">Non-brand SOV</span>
+            <span style="font-size:11px;font-weight:700;color:var(--iu-anthracite)">Stable</span>
+          </div>
+          <div style="padding:9px 12px;background:var(--iu-light-grey);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:600">Institutional SOV</span>
+            <span style="font-size:11px;font-weight:700;color:var(--iu-anthracite)">Stable</span>
+          </div>
+          <div style="padding:9px 12px;background:#FAECFB;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700">Lower-funnel SOV</span>
+            <span class="tag-down" style="font-size:11px">↓ –2.34% QoQ — new portfolio</span>
+          </div>
+          <div style="padding:9px 12px;background:#FAECFB;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700">Tracked prompts (12)</span>
+            <span class="tag-down" style="font-size:11px">↓ All lost mention and/or citation share</span>
+          </div>
+          <div style="padding:9px 12px;background:#FAECFB;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700">Sharpest losses</span>
+            <span class="tag-down" style="font-size:11px">Bachelors in AI: 62.8% → 29.2% · Business studies reqs: 14.0% → 0%</span>
+          </div>
+        </div>
+      </div>
+      <div style="padding:10px 12px;background:var(--iu-black);font-size:11.5px;color:rgba(255,255,255,0.7);line-height:1.55">
+        <strong style="color:var(--iu-cyan)">Actions in progress:</strong> New study guides (Master's costs, Business Administration, CS universities) published; expert CS/AI articles in the pipeline; PDP FAQ refresh live. Q3 plan: website restructure with new "Insight" editorial voice + studying/living-in-Germany blog cluster.
+      </div>
+    </div>
+  </div>
+
+  <!-- Koop -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Koop · Partnership Channel</div>
+          <div class="card-title">Koop Spend &amp; Conversion</div>
+          <div class="card-subtitle">Q2 2026 vs Q1 2026 · Steering Report</div>
+        </div>
+        <span class="card-badge">KOOP</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:var(--iu-light-grey);padding:14px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:4px">Koop · Ads Spend Q2</div>
+          <div style="font-family:var(--font-serif);font-size:26px;font-weight:700">€26,123</div>
+          <div style="font-size:10px;color:var(--iu-anthracite);margin-top:3px">Still 49% under planned YTD budget</div>
+        </div>
+        <div style="background:var(--iu-black);padding:14px">
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-grey);margin-bottom:4px">Koop · Spend Change QoQ</div>
+          <div style="font-family:var(--font-serif);font-size:26px;font-weight:700;color:var(--iu-cyan)">+39%</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:3px">€18,854 → €26,123 — Keystone free months ended in April</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="padding:12px;border:1.5px solid var(--iu-light-grey)">
+          <div style="font-size:9px;color:var(--iu-anthracite);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px">Koop · 1st Conversions</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);font-weight:700;margin-bottom:2px">Q1 2026: 958</div>
+          <div style="font-size:16px;color:#2DA44E;font-weight:900">Q2 2026: 1,248 (↑ +31%)</div>
+          <div style="font-size:9px;color:var(--iu-anthracite);margin-top:3px;font-style:italic">Uplift primarily from Keystone's new Germany-focused content page</div>
+        </div>
+        <div style="padding:12px;border:1.5px solid var(--iu-light-grey)">
+          <div style="font-size:9px;color:var(--iu-anthracite);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px">Koop · 1st Conv → Late App CVR</div>
+          <div style="font-size:11px;color:#2DA44E;font-weight:700;margin-bottom:2px">Q1 2026: 2.41%</div>
+          <div style="font-size:16px;color:var(--iu-anthracite);font-weight:900">Q2 2026: 1.4%</div>
+          <div style="font-size:9px;color:var(--iu-anthracite);margin-top:3px;font-style:italic">30-day cut-off basis — June's Keystone volume not yet mature, rate expected to rise</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+        <div style="background:var(--iu-light-grey);padding:11px;text-align:center">
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">8%</div>
+          <div style="font-size:9px;color:var(--iu-anthracite);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Deposit share (YTD)</div>
+        </div>
+        <div style="background:var(--iu-light-grey);padding:11px;text-align:center">
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">10.5%</div>
+          <div style="font-size:9px;color:var(--iu-anthracite);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Aw. Payment share (YTD)</div>
+        </div>
+        <div style="background:var(--iu-light-grey);padding:11px;text-align:center">
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:700">7.2%</div>
+          <div style="font-size:9px;color:var(--iu-anthracite);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Aw. Visa share (YTD)</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.6;padding:10px 12px;background:var(--iu-light-grey)">
+        <strong style="color:var(--iu-black)">Top Koop ad countries by early apps:</strong> 🇳🇬 Nigeria · 🇵🇰 Pakistan · 🇬🇭 Ghana · 🇧🇩 Bangladesh · 🇰🇪 Kenya
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">Koop · Partner &amp; Strategy Updates</div>
+          <div class="card-title">Key Partner Changes — Q2 2026</div>
+          <div class="card-subtitle">Keystone, Studyportals &amp; open items</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="padding:12px;background:var(--iu-cyan-light);border-left:3px solid #2DA44E">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Keystone — Main Growth Driver</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.45">1st conversion increase primarily driven by Keystone: IU was included on a new Germany-focused content page, which received additional promotion through Keystone as part of the launch. Paid contract phase began in April (free months ended).</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Studyportals — Renegotiation Ongoing</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.45">Renegotiation discussions ongoing; the decision is being delayed as close to the October intake as possible.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Funnel Export Context (calculated)</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.45">In the all-channels funnel export, Koop leads grew +72.8% to 729 with CP Lead down from €79 to €25 — directionally consistent with the Keystone-driven volume growth.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== CRM ==================== -->
+<section class="section" id="crm">
+
+  <div class="section-header"><span class="section-title">CRM Performance — Q2 2026</span><div class="section-line"></div></div>
+
+  <div class="insight-strip">
+    <span class="insight-label">CRM · Key Signal</span>
+    <span class="insight-text">Send volume rebounded +63.7% to 462,226 emails. Engagement rates softened with scale (open 29.8% ↓ –15.4%, click 3.9% ↓ –21.2%) but conversion held up: sent-to-CVR 2.8% (↑ +6.6%), absolute conversions 1,486 (↑ +10.7%), L-to-SOA-A CVR +33.1%. Unsubscribe rate fell –36.5% — Q1 mitigations working. Database quality at record levels: 76.5% high-intent (+8.5pp). Watch-outs: bounce rate +32.1% and late-funnel CVRs declining (A-to-AwVisa –51.9%).</span>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">CRM · Email Engagement</div>
+          <div class="card-title">Email Performance Metrics</div>
+          <div class="card-subtitle">Q2 2026 rates — QoQ change</div>
+        </div>
+        <button class="detail-btn" onclick="openLightbox('crmDetail')">All KPIs</button>
+      </div>
+      <div class="crm-metric-grid">
+        <div class="crm-metric">
+          <div class="crm-metric-val">29.8%</div>
+          <div class="crm-metric-lbl">Open Rate</div>
+          <div class="crm-metric-delta down">↓ –15.4% QoQ</div>
+        </div>
+        <div class="crm-metric">
+          <div class="crm-metric-val">3.9%</div>
+          <div class="crm-metric-lbl">Click Rate</div>
+          <div class="crm-metric-delta down">↓ –21.2% QoQ</div>
+        </div>
+        <div class="crm-metric">
+          <div class="crm-metric-val">13.0%</div>
+          <div class="crm-metric-lbl">Click-to-Open</div>
+          <div class="crm-metric-delta down">↓ –6.9% QoQ</div>
+        </div>
+      </div>
+      <div class="crm-metric-grid">
+        <div class="crm-metric">
+          <div class="crm-metric-val">2.8%</div>
+          <div class="crm-metric-lbl">Sent-to-CVR</div>
+          <div class="crm-metric-delta up">↑ +6.6% QoQ</div>
+        </div>
+        <div class="crm-metric">
+          <div class="crm-metric-val">14.3%</div>
+          <div class="crm-metric-lbl">Click-to-CVR</div>
+          <div class="crm-metric-delta down">↓ –8.6% QoQ</div>
+        </div>
+        <div class="crm-metric" style="background:var(--iu-black)">
+          <div class="crm-metric-val" style="color:var(--iu-cyan)">1,486</div>
+          <div class="crm-metric-lbl" style="color:var(--iu-grey)">Conversions (abs.)</div>
+          <div class="crm-metric-delta up">↑ +10.7% QoQ</div>
+        </div>
+      </div>
+      <div class="crm-metric-grid">
+        <div class="crm-metric">
+          <div class="crm-metric-val">6.8%</div>
+          <div class="crm-metric-lbl">L-to-SOA-A CVR</div>
+          <div class="crm-metric-delta up">↑ +33.1% QoQ</div>
+        </div>
+        <div class="crm-metric">
+          <div class="crm-metric-val">3.0%</div>
+          <div class="crm-metric-lbl">A-to-ConR-DefC CVR</div>
+          <div class="crm-metric-delta down">↓ –16.6% QoQ</div>
+        </div>
+        <div class="crm-metric">
+          <div class="crm-metric-val">0.4%</div>
+          <div class="crm-metric-lbl">A-to-AwVisa CVR</div>
+          <div class="crm-metric-delta down">↓ –51.9% QoQ</div>
+        </div>
+      </div>
+      <div style="margin-top:11px;padding:10px 12px;background:var(--iu-light-grey);font-size:11.5px;color:var(--iu-anthracite);line-height:1.55">
+        <strong style="color:var(--iu-black)">Conversion driver:</strong> SOA transaction mail (CS_TA_SOA_OBW-SOA) sent-to-CVR rose from 11.1% (Q1) to <strong>14.2%</strong> (+28% QoQ) — the strongest gain among core journeys with ≥500 sends/quarter.
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-area">CRM · Volume &amp; Data Quality</div>
+          <div class="card-title">Send Volume, Deliverability &amp; Database Quality</div>
+          <div class="card-subtitle">Q2 2026 — QoQ change</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div style="background:var(--iu-light-grey);padding:12px">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">CRM · Total Sends Q2</div>
+            <div style="font-family:var(--font-serif);font-size:22px;font-weight:700">462,226</div>
+            <div style="font-size:10px;color:#2DA44E;font-weight:700;margin-top:3px">↑ +63.7% QoQ (Q1: 282,392)</div>
+          </div>
+          <div style="background:var(--iu-light-grey);padding:12px">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:3px">CRM · Delivered Rate</div>
+            <div style="font-family:var(--font-serif);font-size:22px;font-weight:700">98.6%</div>
+            <div style="font-size:10px;color:var(--iu-anthracite);font-weight:700;margin-top:3px">↓ –0.3% QoQ (Q1: 98.9%)</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:#FAECFB">
+          <span style="font-size:11px;font-weight:600">Bounce Rate (overall) — 1.40%</span>
+          <span style="font-size:11px;font-weight:700;color:#CF222E">↑ +32.1% QoQ · Hard 0.21% (+40.4%) · Soft 1.17% (+31.1%)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:#E0FAD2">
+          <span style="font-size:11px;font-weight:600">Unsubscribe Rate — 0.8%</span>
+          <span style="font-size:11px;font-weight:700;color:#2DA44E">↓ –36.5% QoQ (Q1: 1.3%) — mitigations effective</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--iu-light-grey)">
+          <span style="font-size:11px;font-weight:600">High-intent share</span>
+          <span style="font-size:11px;font-weight:700;color:#2DA44E">76.5% (↑ +8.5pp QoQ)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--iu-light-grey)">
+          <span style="font-size:11px;font-weight:600">Low-intent share</span>
+          <span style="font-size:11px;font-weight:700;color:#2DA44E">4.0% (↓ –1.0pp QoQ)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--iu-light-grey)">
+          <span style="font-size:11px;font-weight:600">Koop share in database</span>
+          <span style="font-size:11px;font-weight:700;color:var(--iu-black)">10.5% (↓ –6.5pp QoQ)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PreSales + AfterSales -->
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">CRM · Standalones</div><div class="card-title">Standalone Highlights</div><div class="card-subtitle">Top performers — Q2</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-cyan)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">"Study Path Selection" (CS_SA_AWVI_STUDYPATH-SELECTION) — Top Performer</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">92.8% open / 41.4% click — small volume (111 sends), Awaiting-Visa audience.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">"Intake Start" (CS_SA_ALL_INTAKE-START) — Best at Volume</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">90.6% open / 5.7% click across 404 sends — best higher-volume standalone.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Volume: 6 PreSales + 24 AfterSales Standalones</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">PreSales (Q1: 1): webinar invites/reminders, Intake Start, Study Path Selection. AfterSales (Q1: 16): mainly exam-phase and timetable communications (Q2/Q3 timetables, exam schedules, written assessments, campus transfers).</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">CRM · Automations</div><div class="card-title">New Automations Launched — Q2</div><div class="card-subtitle">Lifecycle expansion in AfterSales</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid var(--iu-cyan)">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Max. Contract Extension Journey</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Live 18.06.2026 — automated journey for contract extension eligibility.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid #2DA44E">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Contract Cancellation Journey</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Live June 2026.</div>
+        </div>
+        <div style="padding:12px;background:var(--iu-light-grey);border-left:3px solid #2DA44E">
+          <div style="font-size:11px;font-weight:700;margin-bottom:3px">Health Insurance — 2 New Journeys</div>
+          <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Set up and launched June 2026.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== SOCIAL ==================== -->
+<section class="section" id="social">
+
+  <div class="section-header"><span class="section-title">Social Media Performance — Q2 2026</span><div class="section-line"></div></div>
+
+  <div class="insight-strip">
+    <span class="insight-label">Social Media · Key Signal</span>
+    <span class="insight-text">Engagement normalised across channels after exceptional Q1 spikes: LinkedIn –88.8% (only 2 posts), Instagram –40.9%, Facebook –27.3%, YouTube –74.2%. The bright spots: YouTube views +96.4% and watch time +33.3%; Instagram engagement rate per view +10.4% and saves +36.2% despite lower reach; LinkedIn engagement rate still strongest at 12.6% per impression with very positive sentiment (94.4). Watch-out: YouTube inbox sentiment very negative (14.3/100).</span>
+  </div>
+
+  <div class="social-grid">
+    <div class="social-card">
+      <div class="social-platform"><div class="social-icon">IG</div><span class="social-name">Instagram</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">44,850</div><div class="social-stat-label">Followers</div><span class="social-delta down">↓ –2.1% QoQ</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">2,182</div><div class="social-stat-label">Total Engagement</div><span class="social-delta down">↓ –40.9% QoQ</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+        <div><div style="font-size:12px;font-weight:700">1.5%</div><div class="social-stat-label">Eng. Rate / View</div><span class="social-delta up" style="font-size:9px">↑ +10.4% QoQ</span></div>
+        <div><div style="font-size:12px;font-weight:700">600</div><div class="social-stat-label">Avg Reach</div><span class="social-delta down" style="font-size:9px">↓ –24.2% QoQ</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--iu-anthracite)">Posts: 42 (↓ –20.8%) · Views 140,932 (↓ –46.4%)</div>
+      <div style="margin-top:5px;font-size:10px;color:var(--iu-anthracite)">Saves ↑ +36.2% · Shares ↓ –59.0%</div>
+      <div class="sentiment-bar" style="color:#CF222E">Slightly Negative Sentiment (46.1/100)</div>
+      <div style="font-size:10px;margin-top:6px;color:var(--iu-anthracite)">Net follower loss of 962. Carousels +46.2% — strongest format by average engagement (excl. one-off video).</div>
+    </div>
+
+    <div class="social-card">
+      <div class="social-platform"><div class="social-icon">FB</div><span class="social-name">Facebook</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">50,117</div><div class="social-stat-label">Followers</div><span class="social-delta down">↓ –0.8% QoQ</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">226</div><div class="social-stat-label">Total Engagement</div><span class="social-delta down">↓ –27.3% QoQ</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+        <div><div style="font-size:12px;font-weight:700">0.8%</div><div class="social-stat-label">Eng. Rate / View</div><span class="social-delta down" style="font-size:9px">↓ –9.8% QoQ</span></div>
+        <div><div style="font-size:12px;font-weight:700">165.3</div><div class="social-stat-label">Avg Reach</div><span class="social-delta down" style="font-size:9px">↓ –19.5% QoQ</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--iu-anthracite)">Posts: 31 (↑ +19.2%) · Views 28,834 (↓ –19.4%)</div>
+      <div style="margin-top:5px;font-size:10px;color:var(--iu-anthracite)">Mentions ↑ +41.7% (17)</div>
+      <div class="sentiment-bar" style="color:#2DA44E">Fairly Positive Sentiment (71.4/100, ↑ +5.7%)</div>
+      <div style="font-size:10px;margin-top:6px;color:var(--iu-anthracite)">Ghana, Germany &amp; Pakistan top follower markets. Photo posts +35.7%.</div>
+    </div>
+
+    <div class="social-card">
+      <div class="social-platform"><div class="social-icon">LI</div><span class="social-name">LinkedIn</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">39,287</div><div class="social-stat-label">Followers</div><span class="social-delta up">↑ +0.7% QoQ</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">2,498</div><div class="social-stat-label">Total Engagement</div><span class="social-delta down">↓ –88.8% QoQ</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+        <div><div style="font-size:12px;font-weight:700">12.6%</div><div class="social-stat-label">Eng. Rate / Impr.</div><span class="social-delta down" style="font-size:9px">↓ –54.1% QoQ</span></div>
+        <div><div style="font-size:12px;font-weight:700">99.6</div><div class="social-stat-label">Avg Reach</div><span class="social-delta down" style="font-size:9px">↓ –78.9% QoQ</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--iu-anthracite)">Posts: 2 (↓ –75%) · Impressions 19,769 (↓ –75.5%)</div>
+      <div style="margin-top:5px;font-size:10px;color:var(--iu-anthracite)">+420 net followers, fully organic</div>
+      <div class="sentiment-bar" style="color:#2DA44E">Very Positive Sentiment (94.4/100) ★★</div>
+      <div style="font-size:10px;margin-top:6px;color:var(--iu-anthracite)">Volume-driven decline: only 2 posts published. Oxford carousel alone: 6,883 impressions, 1,464 engagements (21.3% rate).</div>
+    </div>
+
+    <div class="social-card">
+      <div class="social-platform"><div class="social-icon">YT</div><span class="social-name">YouTube</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">16,000</div><div class="social-stat-label">Subscribers</div><span class="social-delta flat">±0% QoQ (net +49)</span></div>
+      <div style="margin-bottom:8px"><div class="social-stat-value">106,244</div><div class="social-stat-label">Views</div><span class="social-delta up">↑ +96.4% QoQ</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+        <div><div style="font-size:12px;font-weight:700">400h 20m</div><div class="social-stat-label">Watch Time</div><span class="social-delta up" style="font-size:9px">↑ +33.3% QoQ</span></div>
+        <div><div style="font-size:12px;font-weight:700">425</div><div class="social-stat-label">Engagement</div><span class="social-delta down" style="font-size:9px">↓ –74.2% QoQ</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--iu-anthracite)">Videos: 20 (↑ +17.6%) · Subs gained 184 (↑ +24.3%)</div>
+      <div class="sentiment-bar" style="color:#CF222E">Very Negative Sentiment (14.3/100, ↓ –72.3%)</div>
+      <div style="font-size:10px;margin-top:6px;color:var(--iu-anthracite)">Reach growing strongly, but inbox comments turned sharply negative — 18 negative items (+20%), mostly service/visa frustration.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Social Media · Followers</div><div class="card-title">Follower Count by Platform</div><div class="card-subtitle">Q2 2026 totals</div></div></div>
+      <div class="chart-container" style="height:210px"><canvas id="followersChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Social Media · Engagement Rate</div><div class="card-title">Engagement Rate by Platform</div><div class="card-subtitle">Q2 2026 (%) — per view / impression as reported per platform</div></div></div>
+      <div class="chart-container" style="height:210px"><canvas id="engRateChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card full-width">
+    <div class="card-header">
+      <div><div class="card-area">Social Media · Content</div><div class="card-title">Top Performing Content — Q2 2026</div><div class="card-subtitle">Best posts per platform by views / impressions</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px">
+      <div style="padding:13px;background:#E0FAD2;border-left:3px solid #2DA44E">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2DA44E;margin-bottom:6px;letter-spacing:0.08em">✓ IG + LI · Oxford / Oriel College</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">Oxford Certification Programme carousel — IG: 7,238 views, 140 engagements (top post). LI: 6,883 impressions, 1,464 engagements, 21.3% rate. Best content of the quarter across both channels — and top shares driver, signalling off-platform conversations.</div>
+      </div>
+      <div style="padding:13px;background:var(--iu-cyan-light);border-left:3px solid var(--iu-cyan)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--iu-black);margin-bottom:6px;letter-spacing:0.08em">FB + IG · Accommodation in Cologne</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">Practical guide content ("start your search 3–6 months early") — FB top post (952 views, 3.8% eng. rate/view) and IG #2 (5,138 views). Practical student-life advice keeps outperforming.</div>
+      </div>
+      <div style="padding:13px;background:var(--iu-light-grey);border-left:3px solid var(--iu-anthracite)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--iu-anthracite);margin-bottom:6px;letter-spacing:0.08em">IG · Gerling Campus Reel · YT · Career Story</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">Gerling Campus Cologne reel: 5,034 views, 6% eng. rate/reach. YouTube top video: Anshul's career-support story (344 views). Exam-day explainer performed on both FB and YT.</div>
+      </div>
+      <div style="padding:13px;background:var(--iu-light-grey);border-left:3px solid var(--iu-cyan)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--iu-anthracite);margin-bottom:6px;letter-spacing:0.08em">💾 Saves &amp; Shares Leaders (IG)</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6"><strong>Saves:</strong> 1. Examination video (highest — strong interest in on-campus academic activities) · 2. Cologne campus video · 3. Learn German content. <strong>Shares:</strong> Cologne campus video &amp; Oriel Certificate recap — followers taking these conversations off-platform, a strong signal of intent to action.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card full-width">
+    <div class="card-header">
+      <div><div class="card-area">Social Media · Content Strategy</div><div class="card-title">Content Insights &amp; Learnings — Q2 2026</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px">
+      <div style="padding:13px;background:#FAECFB;border-left:3px solid #CF222E">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#CF222E;margin-bottom:6px;letter-spacing:0.08em">⚡ Key Learning · Audience Concentration</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">Follower base concentration = engagement volatility. With the majority of followers from the Indian subcontinent, external factors affecting that audience (e.g. on-ground uncertainties for Indian students in Berlin) have a direct, visible impact on overall engagement.</div>
+      </div>
+      <div style="padding:13px;background:var(--iu-cyan-light);border-left:3px solid var(--iu-cyan)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--iu-black);margin-bottom:6px;letter-spacing:0.08em">→ Takeaway · Transparency</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">More transparency about topics relevant to students and prospects strengthens IU's position. Already started: sharing tips and ways for current students to integrate better in Germany.</div>
+      </div>
+      <div style="padding:13px;background:#E0FAD2;border-left:3px solid #2DA44E">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2DA44E;margin-bottom:6px;letter-spacing:0.08em">✓ Content Direction Forward</div>
+        <div style="font-size:11.5px;color:var(--iu-black);line-height:1.6">Continue prioritising content that helps students integrate — life in Germany/Cologne and on-campus activities — a clear and confirmed area of audience interest (saves &amp; shares data supports this).</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== REPUTATION ==================== -->
+<section class="section" id="reputation">
+
+  <div class="section-header"><span class="section-title">Reputation &amp; Events — Q2 2026</span><div class="section-line"></div></div>
+
+  <div class="insight-strip">
+    <span class="insight-label">Reputation · Key Signal</span>
+    <span class="insight-text">Ratings stabilised for the first time in several quarters: Google Berlin 3.7 (±0.0), Google Bad Honnef 3.0 (±0.0), Trustpilot 3.8 (↓ –0.1). 85 new Google reviews (–10%), 60.0% of them ≤2★ — improved from 63% in Q1. Monthly average ratings improved QoQ (2.9/2.0/2.1 vs 2.8/1.6/1.8). The Berlin–Bad Honnef divide is stark: Berlin skews positive (23× 5★), Bad Honnef heavily negative (34× 1★).</span>
+  </div>
+
+  <div class="rep-grid">
+    <div class="rep-card">
+      <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--iu-grey);margin-bottom:6px">Reputation · Google Reviews · Berlin</div>
+      <div class="rep-score">3.7</div>
+      <div class="rep-label">out of 5.0</div>
+      <div class="rep-delta" style="color:var(--iu-grey)">±0.0 QoQ — stable</div>
+      <div class="star-row"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star" style="color:rgba(0,249,255,0.4)">★</span><span class="star empty">★</span></div>
+    </div>
+    <div class="rep-card">
+      <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--iu-grey);margin-bottom:6px">Reputation · Google Reviews · Bad Honnef</div>
+      <div class="rep-score">3.0</div>
+      <div class="rep-label">out of 5.0</div>
+      <div class="rep-delta" style="color:var(--iu-grey)">±0.0 QoQ — stable</div>
+      <div class="star-row"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star empty">★</span><span class="star empty">★</span></div>
+    </div>
+    <div class="rep-card">
+      <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--iu-grey);margin-bottom:6px">Reputation · Trustpilot</div>
+      <div class="rep-score">3.8</div>
+      <div class="rep-label">out of 5.0</div>
+      <div class="rep-delta" style="color:#CF222E">↓ –0.1 QoQ</div>
+      <div class="star-row"><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star" style="color:rgba(0,249,255,0.5)">★</span><span class="star empty">★</span></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Reputation · Review Distribution</div><div class="card-title">Q2 2026 Google Review Star Split</div><div class="card-subtitle">85 reviews · 60.0% ≤2★ (Q1: 63%) — from Q2 review export</div></div>
+      <button class="detail-btn" onclick="openLightbox('repDetail')">Campus Detail</button></div>
+      <div class="chart-container" style="height:210px"><canvas id="reviewChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Reputation · Trend</div><div class="card-title">Monthly Average Google Rating</div><div class="card-subtitle">INT locations · management dashboard export</div></div></div>
+      <div class="chart-container" style="height:210px"><canvas id="ratingTrendChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:6px"><span class="section-title">Events · Q2 2026</span><div class="section-line"></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:24px">
+    <div style="background:var(--white);padding:18px;border-top:3px solid var(--iu-cyan)">
+      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--iu-cyan);letter-spacing:0.1em;margin-bottom:7px">Events · Game Night (On Campus)</div>
+      <div style="font-family:var(--font-serif);font-size:30px;font-weight:700;margin-bottom:3px">55</div>
+      <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Participants on 12.06.2026 — an even mix of international and German students. A fun, engaging evening on campus.</div>
+    </div>
+    <div style="background:var(--white);padding:18px;border-top:3px solid #2DA44E">
+      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#2DA44E;letter-spacing:0.1em;margin-bottom:7px">Events · 1:1 Speed Networking (On Campus)</div>
+      <div style="font-family:var(--font-serif);font-size:30px;font-weight:700;margin-bottom:3px">60</div>
+      <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Students brought together — German and international — with the support of the DACH team.</div>
+    </div>
+    <div style="background:var(--white);padding:18px;border-top:3px solid var(--iu-anthracite)">
+      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--iu-anthracite);letter-spacing:0.1em;margin-bottom:7px">Events · Alumni Meet-Up</div>
+      <div style="font-family:var(--font-serif);font-size:30px;font-weight:700;margin-bottom:3px">4</div>
+      <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Small, highly engaged group of alumni networkers — also generated valuable alumni testimonial content.</div>
+    </div>
+    <div style="background:var(--white);padding:18px;border-top:3px solid var(--iu-anthracite)">
+      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--iu-anthracite);letter-spacing:0.1em;margin-bottom:7px">Events · 3× Online Networking Sessions</div>
+      <div style="font-family:var(--font-serif);font-size:30px;font-weight:700;margin-bottom:3px">~70</div>
+      <div style="font-size:11px;color:var(--iu-anthracite);line-height:1.5">Attendees in total across three online networking sessions during the quarter.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Reputation · Feedback Themes</div><div class="card-title">Top Positive &amp; Negative Themes</div><div class="card-subtitle">Derived from Q2 review texts (85 reviews) — not team-confirmed</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;padding-top:4px">
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2DA44E;margin-bottom:9px;letter-spacing:0.08em">Positive Feedback</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="padding:7px 10px;background:#E0FAD2;font-size:11px">Flexibility to study alongside work &amp; family</div>
+            <div style="padding:7px 10px;background:#E0FAD2;font-size:11px">Online platform quality &amp; structure (incl. Syntea)</div>
+            <div style="padding:7px 10px;background:#E0FAD2;font-size:11px">Accreditation &amp; recognition of degrees</div>
+            <div style="padding:7px 10px;background:#E0FAD2;font-size:11px">Supportive professors &amp; study coaches</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#CF222E;margin-bottom:9px;letter-spacing:0.08em">Negative Feedback</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="padding:7px 10px;background:#FAECFB;font-size:11px">Slow / absent communication — emails unanswered for weeks</div>
+            <div style="padding:7px 10px;background:#FAECFB;font-size:11px">Billing &amp; fee disputes (charges despite non-attendance)</div>
+            <div style="padding:7px 10px;background:#FAECFB;font-size:11px">Document evaluation &amp; admissions delays</div>
+            <div style="padding:7px 10px;background:#FAECFB;font-size:11px">Aggressive sales follow-up after brochure downloads</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:11px;padding:9px 12px;background:var(--iu-light-grey);font-size:10.5px;color:var(--iu-anthracite);font-style:italic">Themes derived from the raw Q2 Google review export by the dashboard analyst. Additional Q2 context: customer satisfaction 35%, image score –26%, sentiment split 51 negative / 4 neutral / 30 positive.</div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header"><div><div class="card-area">Reputation · Campus Comparison</div><div class="card-title">Berlin vs Bad Honnef — Star Distribution</div><div class="card-subtitle">Q2 2026 Google reviews per campus</div></div></div>
+      <div class="chart-container" style="height:265px"><canvas id="campusChart"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ==================== UPCOMING ==================== -->
+<section class="section" id="upcoming">
+
+  <div class="section-header"><span class="section-title">Upcoming Initiatives — Q3 2026 &amp; Beyond</span><div class="section-line"></div></div>
+
+  <div class="upcoming-grid">
+    <div class="upcoming-card">
+      <div class="upcoming-category">🌐 Website</div>
+      <ul class="upcoming-list">
+        <li>A/B test of the rebrushed website (incl. landing pages &amp; OBW) — impact of the new design on international user behaviour</li>
+        <li>Migration of iu.org to the new space + website rewrite</li>
+        <li>New voucher/discount logic enabling promotional discounts in the OBW</li>
+        <li>OBW Step 4 document-upload test carried over from Q2 (runs to mid-August)</li>
+        <li>A/B testing stream: fees section &amp; lead form position on PDPs, personalised CTAs and product recommendations</li>
+        <li>Continuous improvements: lead form field analysis, content revamps, SEO web support</li>
+      </ul>
+    </div>
+    <div class="upcoming-card">
+      <div class="upcoming-category">📧 CRM</div>
+      <ul class="upcoming-list">
+        <li>PreSales: Awaiting-Visa nurturing — automated journey keeping visa-waiting applicants engaged and motivated not to churn</li>
+        <li>PreSales: journey migration from Parent to Child BU (remaining journeys)</li>
+        <li>AfterSales: new Jira board for OnCampus DACH &amp; INT — concept, setup and stakeholder rollout</li>
+      </ul>
+    </div>
+    <div class="upcoming-card">
+      <div class="upcoming-category">📱 Social Media &amp; Content</div>
+      <ul class="upcoming-list">
+        <li>Content along the international student journey: specialisations, internships &amp; career services, German language course, pre- &amp; post-arrival guides</li>
+        <li>New format tests: degree trailers, "Follow a student for 24 hours", "Did you know" &amp; trend series on student/alumni voices</li>
+        <li>Research: AI vs real images, Pinterest concept, student photoshoot</li>
+        <li>Video &amp; podcast: IU Video Podcast launch (website section live, next shooting Q4), campus video with international students, student journey video</li>
+      </ul>
+    </div>
+    <div class="upcoming-card">
+      <div class="upcoming-category">⭐ Reputation &amp; Events</div>
+      <ul class="upcoming-list">
+        <li>Ambassador &amp; community programme: new ambassadors for content (micro-influencing, Reddit, in-person meetup), WhatsApp communities for both campuses, new review generation tests</li>
+        <li>Cologne onboarding &amp; Orientation Week (content, activities, print materials)</li>
+        <li>Summer Party, on-campus Graduation Ceremony incl. BTA Award, monthly online networking (with DACH)</li>
+        <li>Career &amp; alumni: IU Success Lab workshops, alumni strategy incl. alumni-student events, language tandem programme</li>
+      </ul>
+    </div>
+    <div class="upcoming-card">
+      <div class="upcoming-category">🔍 SEO &amp; Koop</div>
+      <ul class="upcoming-list">
+        <li>Website restructure with a new "Insight" voice for editorial content</li>
+        <li>Study guides around computer science, AI and business; blogs on studying and living in Germany</li>
+        <li>AI search visibility: structured expert content, professor/student testimonial videos, optimised pages and third-party placements aligned with LLM citation patterns, classic linkbuilding</li>
+        <li>Koop: Studyportals renegotiation decision — timed as close to the October intake as possible</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<!-- LIGHTBOXES -->
+<div class="lightbox-overlay" id="lb-funnelDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('funnelDetail')">✕</button>
+    <div class="lightbox-title">All Channels · Funnel Detail — Q2 2026 vs Q1 2026</div>
+    <table class="data-table">
+      <thead><tr><th>Stage</th><th>Q2 2026</th><th>Q1 2026</th><th>QoQ*</th><th>Cost per (Q2 vs Q1)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>SOA (started online app)</strong></td><td>11,484</td><td>14,380</td><td class="tag-down">↓ –20.1%</td><td>€4 (stable)</td></tr>
+        <tr><td><strong>Leads</strong></td><td>4,395</td><td>3,957</td><td class="tag-up">↑ +11.1%</td><td>€10 vs €14</td></tr>
+        <tr><td><strong>Early Applications</strong></td><td>4,032</td><td>3,594</td><td class="tag-up">↑ +12.2%</td><td>€11 vs €15</td></tr>
+        <tr><td><strong>Late Applications</strong></td><td>671</td><td>626</td><td class="tag-up">↑ +7.2%</td><td>€69 vs €85</td></tr>
+        <tr><td><strong>Awaiting Payments</strong></td><td>307</td><td>320</td><td class="tag-down">↓ –4.1%</td><td>€150 vs €167</td></tr>
+        <tr><td><strong>Deposits Received</strong></td><td>107 (79 B2C + 28 B2A)**</td><td>96</td><td class="tag-neutral">n/c</td><td>€465 vs €557 (export basis)</td></tr>
+        <tr><td><strong>Awaiting Visas</strong></td><td>97</td><td>89</td><td class="tag-up">↑ +9.0%</td><td>€475 vs €601</td></tr>
+        <tr><td><strong>Defs</strong></td><td>51</td><td>13</td><td class="tag-up">↑ +292%</td><td>€903 vs €4,112</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;padding:11px 13px;background:var(--iu-light-grey);font-size:11.5px;color:var(--iu-anthracite);line-height:1.6">
+      <strong>Media costs:</strong> €46,078 in Q2 vs €53,453 in Q1 (↓ –13.8%*) — efficiency improved at every funnel stage (all cost-per values down QoQ).<br>
+      <strong>Top lead channels Q2:</strong> Brand Non-Paid 1,613 · Koop 729 (↑ +72.8%*) · Other 638 · Generic SEO 560 · Generic SEA 499 · AI Referral 270 (↑ +39.3%*).<br><br>
+      <em>* Source: B2C INT + MS INT funnel export (cutoff ≤ 28, excl. strategic partners). QoQ percentages calculated from the Q1/Q2 quarter totals. This source differs from the Q1 dashboard's funnel source — volumes are not comparable with previously reported Q1 headline figures.<br>** Deposits: manually confirmed total (79 B2C + 28 B2A) replacing the funnel export's 99; QoQ not comparable (n/c) as the Q1 value stems from the export. Cost-per value remains export-based.</em>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-obwErrors">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('obwErrors')">✕</button>
+    <div class="lightbox-title">Website · OBW — Errors &amp; Document Uploads (Q2 2026)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:8px">Top Error Fields</div>
+        <table class="data-table">
+          <thead><tr><th>Error Field</th><th>Errors</th></tr></thead>
+          <tbody>
+            <tr><td>studyprogram</td><td>4,871</td></tr>
+            <tr><td>studystartdate</td><td>2,179</td></tr>
+            <tr><td>degree</td><td>1,798</td></tr>
+            <tr><td>email~studyprogram</td><td>1,314</td></tr>
+            <tr><td>email</td><td>1,204</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:10px;color:var(--iu-anthracite);margin-top:6px;font-style:italic">Top 5 of 1,041 error types</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--iu-anthracite);margin-bottom:8px">Errors by Step &amp; Document Uploads</div>
+        <table class="data-table">
+          <thead><tr><th>Step</th><th>Errors</th></tr></thead>
+          <tbody>
+            <tr><td>Step 1</td><td>21,682</td></tr>
+            <tr><td>Step 2</td><td>8,918</td></tr>
+            <tr><td>Step 3</td><td>2,003</td></tr>
+            <tr><td>Step 4</td><td>1,734</td></tr>
+          </tbody>
+        </table>
+        <table class="data-table" style="margin-top:12px">
+          <thead><tr><th>Document Type</th><th>Users w/ Upload</th></tr></thead>
+          <tbody>
+            <tr><td>certificate</td><td>4,907</td></tr>
+            <tr><td>file_identification_document</td><td>4,633</td></tr>
+            <tr><td>file_cv</td><td>3,462</td></tr>
+            <tr><td>file_language_certificate</td><td>2,819</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:11px 13px;background:var(--iu-cyan-light);font-size:11.5px;color:var(--iu-black);line-height:1.6">
+      <strong>Read:</strong> Step 1 concentrates by far the most field errors (21,682) — with the study programme dropdown alone causing 4,871 errors. This matches the lead form error analysis and is the target of the field-level clean-up shipped in Q2 and the ongoing Step 4 A/B test.
+    </div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-channelDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('channelDetail')">✕</button>
+    <div class="lightbox-title">Website · Channel Performance — Full Table (Q2 2026)</div>
+    <table class="data-table">
+      <thead><tr><th>Channel</th><th>Users</th><th>QoQ</th><th>Leads</th><th>QoQ</th><th>U2L</th><th>QoQ</th><th>Apps</th><th>QoQ</th><th>U2A</th><th>QoQ</th></tr></thead>
+      <tbody>
+        <tr><td>SEO</td><td>53,865</td><td class="tag-down">–1.6%</td><td>1,836</td><td class="tag-up">+6.9%</td><td>3.41%</td><td class="tag-up">+8.6%</td><td>951</td><td class="tag-up">+34.5%</td><td>1.77%</td><td class="tag-up">+36.6%</td></tr>
+        <tr><td>Brand Direct</td><td>34,347</td><td class="tag-down">–26.8%</td><td>615</td><td class="tag-up">+17.8%</td><td>1.79%</td><td class="tag-up">+60.9%</td><td>867</td><td class="tag-up">+5.9%</td><td>2.52%</td><td class="tag-up">+44.6%</td></tr>
+        <tr><td>SEA Generic Google</td><td>30,151</td><td class="tag-down">–47.7%</td><td>508</td><td class="tag-down">–7.5%</td><td>1.68%</td><td class="tag-up">+76.8%</td><td>271</td><td class="tag-down">–14.2%</td><td>0.9%</td><td class="tag-up">+63.9%</td></tr>
+        <tr><td>Referral</td><td>8,350</td><td class="tag-down">–27.5%</td><td>262</td><td class="tag-down">–45.3%</td><td>3.14%</td><td class="tag-down">–24.6%</td><td>113</td><td class="tag-down">–36.2%</td><td>1.35%</td><td class="tag-down">–11.9%</td></tr>
+        <tr><td>CRM</td><td>8,058</td><td class="tag-up">+9.1%</td><td>149</td><td class="tag-neutral">0.0%</td><td>1.85%</td><td class="tag-down">–8.3%</td><td>596</td><td class="tag-up">+11.6%</td><td>7.4%</td><td class="tag-up">+2.3%</td></tr>
+        <tr><td>Koop</td><td>4,635</td><td class="tag-up">+0.9%</td><td>365</td><td class="tag-down">–6.6%</td><td>7.87%</td><td class="tag-down">–7.5%</td><td>168</td><td class="tag-up">+9.8%</td><td>3.62%</td><td class="tag-up">+8.8%</td></tr>
+        <tr><td>AI Referral</td><td>4,430</td><td class="tag-up">+32.4%</td><td>240</td><td class="tag-up">+29.0%</td><td>5.42%</td><td class="tag-down">–2.5%</td><td>110</td><td class="tag-up">+23.6%</td><td>2.48%</td><td class="tag-down">–6.6%</td></tr>
+        <tr><td>Unassigned</td><td>1,153</td><td class="tag-up">+378.4%</td><td>56</td><td class="tag-up">+1,020%</td><td>4.86%</td><td class="tag-up">+134.1%</td><td>28</td><td class="tag-up">+460%</td><td>2.43%</td><td class="tag-up">+17.1%</td></tr>
+        <tr><td>Social Content</td><td>247</td><td class="tag-down">–27.8%</td><td>8</td><td class="tag-up">+14.3%</td><td>3.24%</td><td class="tag-up">+58.2%</td><td>0</td><td class="tag-down">–100%</td><td>0%</td><td class="tag-down">–100%</td></tr>
+        <tr><td>SEA Google Unknown</td><td>213</td><td class="tag-down">–29.5%</td><td>1</td><td>–</td><td>0.47%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>Display</td><td>60</td><td class="tag-down">–11.8%</td><td>0</td><td>–</td><td>0%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>SEA Brand Google</td><td>52</td><td class="tag-down">–26.8%</td><td>1</td><td class="tag-neutral">0.0%</td><td>1.92%</td><td class="tag-up">+36.5%</td><td>0</td><td class="tag-down">–100%</td><td>0%</td><td class="tag-down">–100%</td></tr>
+        <tr><td>SEA Display Google</td><td>27</td><td class="tag-up">+3.8%</td><td>0</td><td>–</td><td>0%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>Paid Social</td><td>24</td><td class="tag-down">–54.7%</td><td>0</td><td>–</td><td>0%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>Non-Digital</td><td>20</td><td class="tag-up">+53.8%</td><td>2</td><td>–</td><td>10%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>SEA Brand Bing</td><td>2</td><td class="tag-down">–71.4%</td><td>0</td><td>–</td><td>0%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+        <tr><td>SEA Generic Bing</td><td>2</td><td class="tag-down">–60.0%</td><td>0</td><td>–</td><td>0%</td><td>–</td><td>0</td><td>–</td><td>0%</td><td>–</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:10.5px;color:var(--iu-anthracite);font-style:italic">Source: Looker Studio Channel Performance, Q2 2026. "Apps QoQ" column from source where displayed; OBW-entry columns omitted for readability (SEO 7,332 ↑ +14.0% · Brand Direct 10,781 ↓ –32.7% · SEA Generic 8,985 ↓ –51.7%).</div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-countryDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('countryDetail')">✕</button>
+    <div class="lightbox-title">Website · Country Rankings (&gt; 500 Users) — Q2 2026</div>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Country</th><th>Users</th><th>QoQ</th><th>w/ App</th><th>QoQ</th><th>U2A</th><th>QoQ</th><th>w/ Lead</th><th>QoQ</th><th>U2L</th><th>QoQ</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>🇰🇪 Kenya</td><td>13,286</td><td class="tag-down">–13.7%</td><td>344</td><td class="tag-up">+17.4%</td><td>2.59%</td><td class="tag-up">+36.0%</td><td>254</td><td class="tag-up">+10.9%</td><td>1.91%</td><td class="tag-up">+28.5%</td></tr>
+        <tr><td>2</td><td>🇮🇳 India</td><td>12,081</td><td class="tag-down">–0.9%</td><td>275</td><td class="tag-up">+44.7%</td><td>2.28%</td><td class="tag-up">+46.1%</td><td>455</td><td class="tag-up">+10.4%</td><td>3.77%</td><td class="tag-up">+11.4%</td></tr>
+        <tr><td>3</td><td>🇩🇪 Germany</td><td>11,970</td><td class="tag-down">–11.5%</td><td>153</td><td class="tag-down">–8.4%</td><td>1.28%</td><td class="tag-up">+3.6%</td><td>262</td><td class="tag-up">+1.9%</td><td>2.19%</td><td class="tag-up">+15.3%</td></tr>
+        <tr><td>4</td><td>🇱🇧 Lebanon</td><td>8,056</td><td class="tag-up">+39.8%</td><td>45</td><td class="tag-up">+25.0%</td><td>0.56%</td><td class="tag-down">–10.6%</td><td>66</td><td class="tag-up">+78.4%</td><td>0.82%</td><td class="tag-up">+27.6%</td></tr>
+        <tr><td>5</td><td>🇺🇸 United States</td><td>5,757</td><td class="tag-down">–55.6%</td><td>32</td><td class="tag-up">+3.2%</td><td>0.56%</td><td class="tag-up">+132.6%</td><td>90</td><td class="tag-up">+21.6%</td><td>1.56%</td><td class="tag-up">+174.0%</td></tr>
+        <tr><td>6</td><td>🇸🇦 Saudi Arabia</td><td>5,625</td><td class="tag-up">+9.3%</td><td>76</td><td class="tag-down">–7.3%</td><td>1.35%</td><td class="tag-down">–15.2%</td><td>130</td><td class="tag-up">+28.7%</td><td>2.31%</td><td class="tag-up">+17.8%</td></tr>
+        <tr><td>7</td><td>🇵🇰 Pakistan</td><td>5,578</td><td class="tag-up">+9.2%</td><td>321</td><td class="tag-up">+23.0%</td><td>5.75%</td><td class="tag-up">+12.6%</td><td>310</td><td class="tag-up">+8.0%</td><td>5.56%</td><td class="tag-down">–1.1%</td></tr>
+        <tr><td>8</td><td>🇦🇪 UAE</td><td>4,501</td><td class="tag-up">+48.1%</td><td>138</td><td class="tag-up">+112.3%</td><td>3.07%</td><td class="tag-up">+43.3%</td><td>230</td><td class="tag-up">+100.0%</td><td>5.11%</td><td class="tag-up">+35.0%</td></tr>
+        <tr><td>9</td><td>🇳🇬 Nigeria</td><td>4,384</td><td class="tag-up">+1.1%</td><td>228</td><td class="tag-up">+18.8%</td><td>5.2%</td><td class="tag-up">+17.4%</td><td>165</td><td class="tag-up">+6.5%</td><td>3.76%</td><td class="tag-up">+5.3%</td></tr>
+        <tr><td>10</td><td>🇦🇿 Azerbaijan</td><td>4,340</td><td class="tag-up">+74.7%</td><td>38</td><td class="tag-up">+65.2%</td><td>0.88%</td><td class="tag-down">–5.4%</td><td>54</td><td class="tag-up">+54.3%</td><td>1.24%</td><td class="tag-down">–11.7%</td></tr>
+        <tr><td>11</td><td>🇹🇷 Türkiye</td><td>3,924</td><td class="tag-up">+10.2%</td><td>63</td><td class="tag-up">+85.3%</td><td>1.61%</td><td class="tag-up">+68.1%</td><td>137</td><td class="tag-up">+21.2%</td><td>3.49%</td><td class="tag-up">+10.0%</td></tr>
+        <tr><td>12</td><td>🇪🇬 Egypt</td><td>3,166</td><td class="tag-down">–66.0%</td><td>60</td><td class="tag-up">+5.3%</td><td>1.9%</td><td class="tag-up">+209.9%</td><td>86</td><td class="tag-down">–28.3%</td><td>2.72%</td><td class="tag-up">+111.0%</td></tr>
+        <tr><td>13</td><td>🇧🇩 Bangladesh</td><td>2,727</td><td class="tag-up">+31.0%</td><td>214</td><td class="tag-up">+55.1%</td><td>7.85%</td><td class="tag-up">+18.4%</td><td>148</td><td class="tag-up">+34.5%</td><td>5.43%</td><td class="tag-up">+2.7%</td></tr>
+        <tr><td>14</td><td>🇬🇧 United Kingdom</td><td>2,376</td><td class="tag-down">–8.5%</td><td>43</td><td class="tag-up">+2.4%</td><td>1.81%</td><td class="tag-up">+11.9%</td><td>51</td><td class="tag-down">–10.5%</td><td>2.15%</td><td class="tag-down">–2.2%</td></tr>
+        <tr><td>15</td><td>🇿🇦 South Africa</td><td>2,115</td><td class="tag-down">–20.9%</td><td>25</td><td class="tag-down">–24.2%</td><td>1.18%</td><td class="tag-down">–4.2%</td><td>52</td><td class="tag-down">–1.9%</td><td>2.46%</td><td class="tag-up">+24.0%</td></tr>
+        <tr><td>16</td><td>🇳🇱 Netherlands</td><td>1,961</td><td class="tag-down">–9.0%</td><td>26</td><td class="tag-up">+73.3%</td><td>1.33%</td><td class="tag-up">+90.6%</td><td>49</td><td class="tag-up">+25.6%</td><td>2.5%</td><td class="tag-up">+38.1%</td></tr>
+        <tr><td>17</td><td>🇬🇭 Ghana</td><td>1,820</td><td class="tag-down">–5.5%</td><td>102</td><td class="tag-down">–9.7%</td><td>5.6%</td><td class="tag-down">–4.5%</td><td>50</td><td class="tag-down">–7.4%</td><td>2.75%</td><td class="tag-down">–2.0%</td></tr>
+        <tr><td>18</td><td>🇴🇲 Oman</td><td>1,797</td><td class="tag-up">+23.9%</td><td>14</td><td class="tag-down">–12.5%</td><td>0.78%</td><td class="tag-down">–29.4%</td><td>19</td><td class="tag-down">–29.6%</td><td>1.06%</td><td class="tag-down">–43.2%</td></tr>
+        <tr><td>19</td><td>🇶🇦 Qatar</td><td>1,748</td><td class="tag-down">–24.2%</td><td>38</td><td class="tag-down">–2.6%</td><td>2.17%</td><td class="tag-up">+28.5%</td><td>51</td><td class="tag-up">+21.4%</td><td>2.92%</td><td class="tag-up">+60.2%</td></tr>
+        <tr><td>20</td><td>🇪🇸 Spain</td><td>1,610</td><td class="tag-up">+0.1%</td><td>10</td><td class="tag-up">+42.9%</td><td>0.62%</td><td class="tag-up">+42.7%</td><td>57</td><td class="tag-up">+1.8%</td><td>3.54%</td><td class="tag-up">+1.7%</td></tr>
+        <tr><td>21</td><td>🇮🇹 Italy</td><td>1,576</td><td class="tag-down">–10.1%</td><td>13</td><td class="tag-up">+44.4%</td><td>0.82%</td><td class="tag-up">+60.8%</td><td>47</td><td class="tag-down">–23.0%</td><td>2.98%</td><td class="tag-down">–14.2%</td></tr>
+        <tr><td>22</td><td>🇰🇿 Kazakhstan</td><td>1,544</td><td class="tag-up">+20.8%</td><td>25</td><td class="tag-up">+38.9%</td><td>1.62%</td><td class="tag-up">+15.0%</td><td>33</td><td class="tag-up">+37.5%</td><td>2.14%</td><td class="tag-up">+13.8%</td></tr>
+        <tr><td>23</td><td>🇫🇷 France</td><td>1,412</td><td class="tag-down">–12.3%</td><td>28</td><td class="tag-up">+21.7%</td><td>1.98%</td><td class="tag-up">+38.8%</td><td>38</td><td class="tag-up">+40.7%</td><td>2.69%</td><td class="tag-up">+60.5%</td></tr>
+        <tr><td>24</td><td>🇨🇦 Canada</td><td>1,224</td><td class="tag-down">–10.7%</td><td>12</td><td class="tag-up">+50.0%</td><td>0.98%</td><td class="tag-up">+67.9%</td><td>25</td><td class="tag-up">+8.7%</td><td>2.04%</td><td class="tag-up">+21.7%</td></tr>
+        <tr><td>25</td><td>🇿🇼 Zimbabwe</td><td>1,170</td><td class="tag-down">–74.0%</td><td>32</td><td class="tag-down">–56.2%</td><td>2.74%</td><td class="tag-up">+68.7%</td><td>30</td><td class="tag-down">–56.5%</td><td>2.56%</td><td class="tag-up">+67.3%</td></tr>
+        <tr><td>26</td><td>🇮🇩 Indonesia</td><td>1,120</td><td class="tag-down">–51.3%</td><td>24</td><td class="tag-up">+60.0%</td><td>2.14%</td><td class="tag-up">+228.3%</td><td>39</td><td class="tag-down">–22.0%</td><td>3.48%</td><td class="tag-up">+60.0%</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:10.5px;color:var(--iu-anthracite);font-style:italic">Source: Looker Studio Country Rankings (&gt;500 users), Q2 2026 — ranks 1–26 of 45. Country shares by users: Kenya 9.5%, India 8.7%, Germany 8.6%; by leads: India 11.3%, Pakistan 6.5%; by apps: Kenya 11.4%, Pakistan 10.6%, India 9.1%.</div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-sovDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('sovDetail')">✕</button>
+    <div class="lightbox-title">SEO · AI Search Share of Voice — Full Prompt Data (Q1 → Q2 2026)</div>
+    <table class="data-table">
+      <thead><tr><th>Prompt</th><th>Topic</th><th>Mention Q1 → Q2</th><th>Citation Q1 → Q2</th></tr></thead>
+      <tbody>
+        <tr><td>"bachelors in artificial intelligence in germany"</td><td>Transactional</td><td class="tag-down">62.8% → 29.2%</td><td class="tag-down">46.2% → 26.4%</td></tr>
+        <tr><td>"cyber security masters degree in germany"</td><td>Transactional</td><td class="tag-down">57.3% → 32.1%</td><td class="tag-down">45.3% → 34.8%</td></tr>
+        <tr><td>"business studies degree requirements and application process in Germany"</td><td>Upper funnel</td><td class="tag-down">14.0% → 0.0%</td><td class="tag-down">19.8% → 1.2%</td></tr>
+        <tr><td>"Which German universities offer full degree programmes taught in English"</td><td>Institutional</td><td class="tag-down">57.8% → 34.8%</td><td class="tag-down">33.7% → 25.0%</td></tr>
+        <tr><td>"top English-taught undergraduate programs available in Germany"</td><td>Transactional</td><td class="tag-down">39.0% → 31.0%</td><td class="tag-down">34.1% → 12.7%</td></tr>
+        <tr><td>"What's the best English speaking university in Berlin"</td><td>Institutional</td><td class="tag-down">22.4% → 14.1%</td><td class="tag-down">28.9% → 10.9%</td></tr>
+        <tr><td>"cyber security degree in germany"</td><td>Transactional</td><td class="tag-down">52.4% → 38.4%</td><td class="tag-down">44.0% → 33.9%</td></tr>
+        <tr><td>"what are the best accredited universities in Germany for studying abroad"</td><td>Institutional</td><td class="tag-down">11.7% → 0.0%</td><td class="tag-down">15.6% → 4.8%</td></tr>
+        <tr><td>"e-sports management in germany"</td><td>Transactional</td><td class="tag-down">54.5% → 34.8%</td><td class="tag-down">28.6% → 25.9%</td></tr>
+        <tr><td>"Which German universities are best for non-German speakers"</td><td>Institutional</td><td class="tag-down">40.2% → 25.0%</td><td class="tag-down">24.4% → 17.9%</td></tr>
+        <tr><td>"Are there affordable private universities in Berlin"</td><td>Institutional</td><td class="tag-down">69.2% → 50.9%</td><td class="tag-down">25.3% → 22.3%</td></tr>
+        <tr><td>"mba in international marketing in germany"</td><td>Transactional</td><td class="tag-down">61.3% → 41.7%</td><td class="tag-neutral">33.3% → 33.3%</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;padding:11px 13px;background:var(--iu-cyan-light);font-size:11.5px;color:var(--iu-black);line-height:1.6">
+      <strong>Read:</strong> Losses span all funnel levels and topics — transactional programme prompts (AI, cyber security, e-sports, MBA), institutional prompts (English-taught, accredited, affordable Berlin) and upper-funnel business prompts. Lower-funnel SOV –2.34% QoQ, attributed to the new portfolio. Non-brand and institutional SOV overall remain stable. Source: AthenaHQ.
+    </div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-crmDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('crmDetail')">✕</button>
+    <div class="lightbox-title">CRM · All KPIs — Q2 2026 vs Q1 2026</div>
+    <table class="data-table">
+      <thead><tr><th>KPI</th><th>Q2 2026</th><th>Q1 2026</th><th>QoQ</th></tr></thead>
+      <tbody>
+        <tr><td>Total emails sent</td><td>462,226</td><td>282,392</td><td class="tag-up">+63.7%</td></tr>
+        <tr><td>Delivered rate</td><td>98.6%</td><td>98.9%</td><td class="tag-down">–0.3%</td></tr>
+        <tr><td>Bounce rate (overall)</td><td>1.40%</td><td>1.06%</td><td class="tag-down">+32.1%</td></tr>
+        <tr><td>Hardbounce rate</td><td>0.21%</td><td>0.15%</td><td class="tag-down">+40.4%</td></tr>
+        <tr><td>Softbounce rate</td><td>1.17%</td><td>0.89%</td><td class="tag-down">+31.1%</td></tr>
+        <tr><td>Open rate</td><td>29.8%</td><td>35.3%</td><td class="tag-down">–15.4%</td></tr>
+        <tr><td>Click rate</td><td>3.9%</td><td>4.9%</td><td class="tag-down">–21.2%</td></tr>
+        <tr><td>Click-to-open rate (CTOR)</td><td>13.0%</td><td>13.9%</td><td class="tag-down">–6.9%</td></tr>
+        <tr><td>Unsubscribe rate</td><td>0.8%</td><td>1.3%</td><td class="tag-up">–36.5%</td></tr>
+        <tr><td>Sent-to-CVR</td><td>2.8%</td><td>2.6%</td><td class="tag-up">+6.6%</td></tr>
+        <tr><td>Click-to-CVR</td><td>14.3%</td><td>15.6%</td><td class="tag-down">–8.6%</td></tr>
+        <tr><td>L-to-SOA-A CVR</td><td>6.8%</td><td>5.1%</td><td class="tag-up">+33.1%</td></tr>
+        <tr><td>A-to-ConR-DefC CVR</td><td>3.0%</td><td>3.6%</td><td class="tag-down">–16.6%</td></tr>
+        <tr><td>A-to-AwvIsa CVR</td><td>0.4%</td><td>0.8%</td><td class="tag-down">–51.9%</td></tr>
+        <tr><td>Conversions (abs.)</td><td>1,486</td><td>1,342</td><td class="tag-up">+10.7%</td></tr>
+        <tr><td>High-intent share</td><td>76.5%</td><td>68%</td><td class="tag-up">+8.5pp</td></tr>
+        <tr><td>Low-intent share</td><td>4.0%</td><td>5%</td><td class="tag-up">–1.0pp</td></tr>
+        <tr><td>Koop share</td><td>10.5%</td><td>17%</td><td class="tag-up">–6.5pp</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:10.5px;color:var(--iu-anthracite);font-style:italic">Source: Omni Dashboard, Q2 2026 KPI input (09.07.2026). Green/red indicates favourable/unfavourable direction, not sign.</div>
+  </div>
+</div>
+
+<div class="lightbox-overlay" id="lb-repDetail">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox('repDetail')">✕</button>
+    <div class="lightbox-title">Reputation · Q2 2026 Review Detail</div>
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th>Berlin</th><th>Bad Honnef</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td>Reviews received (Q2)</td><td>43</td><td>42</td><td>85 (↓ –10%)</td></tr>
+        <tr><td>5★</td><td>23</td><td>4</td><td>27</td></tr>
+        <tr><td>4★</td><td>2</td><td>1</td><td>3</td></tr>
+        <tr><td>3★</td><td>2</td><td>2</td><td>4</td></tr>
+        <tr><td>2★</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>1★</td><td>16</td><td>34</td><td>50</td></tr>
+        <tr><td>Reviews ≤2★</td><td>37.2%*</td><td>83.3%*</td><td><strong>60.0%*</strong> (Q1: 63%)</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;padding:11px 13px;background:var(--iu-light-grey);font-size:11.5px;color:var(--iu-anthracite);line-height:1.6">
+      <strong>Additional Q2 indicators</strong> (management dashboard, INT filter): Ø rating 2.5/5.0 for the period · customer satisfaction 35% · image score –26% · sentiment split 51 negative / 4 neutral / 30 positive · monthly volume declining: 42 reviews (Apr) → 27 (May) → 17 (Jun).<br><br>
+      <em>* Percentages calculated from the Q2 review export star counts by the dashboard analyst.</em>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleExec(id) {
+  const card = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.exec-card').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  setTimeout(initAnimations, 120);
+}
+
+function openLightbox(id) { document.getElementById("lb-" + id).classList.add("open"); }
+function closeLightbox(id) { document.getElementById("lb-" + id).classList.remove("open"); }
+document.querySelectorAll(".lightbox-overlay").forEach(lb => {
+  lb.addEventListener("click", e => { if (e.target === lb) lb.classList.remove("open"); });
+});
+
+const IU_CYAN = "#00F9FF", IU_BLACK = "#1D1D1F", IU_ANTHRACITE = "#575E62", IU_GREY = "#C7CDD0", IU_LIGHT_GREY = "#EBEBEB";
+Chart.defaults.font.family = "Source Sans 3, sans-serif";
+Chart.defaults.color = IU_ANTHRACITE;
+let charts = {};
+function dc(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function buildFunnel() {
+  const c = document.getElementById("funnelViz");
+  if (!c) return;
+  c.innerHTML = "";
+  const data = [
+    { label: "SOA", value: 11484, pct: 100, delta: "–20.1%", dir: "down" },
+    { label: "Leads", value: 4395, pct: 38.3, delta: "+11.1%", dir: "up" },
+    { label: "Early Apps", value: 4032, pct: 35.1, delta: "+12.2%", dir: "up" },
+    { label: "Late Apps", value: 671, pct: 5.8, delta: "+7.2%", dir: "up" },
+    { label: "Deposits", value: 107, pct: 0.93, delta: "79 B2C · 28 B2A", dir: "neutral" }
+  ];
+  data.forEach(d => {
+    const s = document.createElement("div");
+    s.className = "funnel-step";
+    const col = d.dir === "up" ? "#2DA44E" : d.dir === "down" ? "#CF222E" : "#575E62";
+    const deltaLbl = d.delta.includes("%") ? d.delta + " QoQ" : d.delta;
+    s.innerHTML = `<div class="funnel-label">${d.label}</div><div class="funnel-bar-wrap"><div class="funnel-bar" data-p="${d.pct}"><span class="funnel-bar-text">${d.value.toLocaleString()}</span></div></div><div class="funnel-meta"><div class="funnel-cr">${d.pct}%</div><div class="funnel-drop" style="color:${col}">${deltaLbl}</div></div>`;
+    c.appendChild(s);
+  });
+  setTimeout(() => c.querySelectorAll(".funnel-bar").forEach(b => { b.style.width = Math.max(parseFloat(b.dataset.p) * 0.92, 2) + "%"; }), 200);
+}
+
+function initCharts() {
+  // Country QoQ movers
+  dc("countryChart");
+  const c1 = document.getElementById("countryChart");
+  if (c1) charts.countryChart = new Chart(c1, {
+    type: "bar",
+    data: {
+      labels: ["Azerbaijan", "UAE", "Lebanon", "Bangladesh", "Pakistan", "India", "Germany", "Kenya", "Egypt", "Zimbabwe"],
+      datasets: [{ label: "QoQ User Change (%)", data: [74.7, 48.1, 39.8, 31.0, 9.2, -0.9, -11.5, -13.7, -66.0, -74.0], backgroundColor: ctx => ctx.raw > 0 ? IU_CYAN : "#CF222E", borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => (c.raw > 0 ? "+" : "") + c.raw + "% QoQ users" } } },
+      scales: { x: { ticks: { color: IU_GREY, font: { size: 9 } }, grid: { color: "rgba(255,255,255,0.05)" }, border: { color: "rgba(255,255,255,0.1)" } }, y: { ticks: { color: IU_GREY, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" }, border: { color: "rgba(255,255,255,0.1)" } } }
+    }
+  });
+
+  // Channel U2L
+  dc("channelU2LChart");
+  const c2 = document.getElementById("channelU2LChart");
+  if (c2) charts.channelU2LChart = new Chart(c2, {
+    type: "bar",
+    data: {
+      labels: ["Koop", "AI Referral", "SEO", "Referral", "Website avg"],
+      datasets: [{ label: "U2L Rate (%)", data: [7.87, 5.42, 3.41, 3.14, 2.90], backgroundColor: [IU_CYAN, IU_CYAN, IU_GREY, IU_GREY, IU_ANTHRACITE], borderWidth: 0 }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => "U2L " + c.raw + "%" } } },
+      scales: { x: { ticks: { font: { size: 10 }, callback: v => v + "%" }, grid: { color: "#F0F0F0" } }, y: { ticks: { font: { size: 10, weight: "600" } }, grid: { display: false } } }
+    }
+  });
+
+  // Social overview
+  dc("socialOverviewChart");
+  const c3 = document.getElementById("socialOverviewChart");
+  if (c3) charts.socialOverviewChart = new Chart(c3, {
+    type: "bar",
+    data: {
+      labels: ["Instagram", "Facebook", "LinkedIn", "YouTube"],
+      datasets: [{ label: "Engagement QoQ Change (%)", data: [-40.9, -27.3, -88.8, -74.2], backgroundColor: "#CF222E", borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + "% QoQ (normalisation after Q1 spikes)" } } },
+      scales: { x: { ticks: { font: { size: 11 } }, grid: { display: false } }, y: { ticks: { font: { size: 10 } }, grid: { color: "#F0F0F0" } } }
+    }
+  });
+
+  // Followers
+  dc("followersChart");
+  const c5 = document.getElementById("followersChart");
+  if (c5) charts.followersChart = new Chart(c5, {
+    type: "bar",
+    data: {
+      labels: ["Facebook", "Instagram", "LinkedIn", "YouTube"],
+      datasets: [{ label: "Followers", data: [50117, 44850, 39287, 16000], backgroundColor: [IU_CYAN, IU_GREY, IU_CYAN, IU_GREY], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toLocaleString() + " followers" } } },
+      scales: { x: { ticks: { font: { size: 11 } }, grid: { display: false } }, y: { ticks: { font: { size: 10 }, callback: v => (v / 1000).toFixed(0) + "K" }, grid: { color: "#F0F0F0" } } }
+    }
+  });
+
+  // Engagement Rate
+  dc("engRateChart");
+  const c6 = document.getElementById("engRateChart");
+  if (c6) charts.engRateChart = new Chart(c6, {
+    type: "bar",
+    data: {
+      labels: ["LinkedIn (per impr.)", "Instagram (per view)", "Facebook (per view)"],
+      datasets: [{ label: "Engagement Rate (%)", data: [12.6, 1.5, 0.8], backgroundColor: [IU_CYAN, IU_GREY, IU_GREY], borderWidth: 0 }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + "%" } }, subtitle: { display: true, text: "YouTube engagement rate not reported by source", font: { size: 10, style: "italic" }, color: IU_ANTHRACITE, padding: { top: 6 } } },
+      scales: { x: { ticks: { font: { size: 10 }, callback: v => v + "%" }, grid: { color: "#F0F0F0" } }, y: { ticks: { font: { size: 11, weight: "600" } }, grid: { display: false } } }
+    }
+  });
+
+  // Reviews — per-star breakdown from Q2 export
+  dc("reviewChart");
+  const c7 = document.getElementById("reviewChart");
+  if (c7) charts.reviewChart = new Chart(c7, {
+    type: "doughnut",
+    data: {
+      labels: ["1★ (50)", "2★ (1)", "3★ (4)", "4★ (3)", "5★ (27)"],
+      datasets: [{ data: [50, 1, 4, 3, 27], backgroundColor: ["#CF222E", "#E8A317", IU_GREY, "#8FE3C0", IU_CYAN], borderWidth: 2, borderColor: "#fff" }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { position: "right", labels: { font: { size: 11 }, boxWidth: 14 } }, tooltip: { callbacks: { label: c => c.label + " reviews" } } },
+      cutout: "60%"
+    }
+  });
+
+  // Campus star comparison
+  dc("campusChart");
+  const c9 = document.getElementById("campusChart");
+  if (c9) charts.campusChart = new Chart(c9, {
+    type: "bar",
+    data: {
+      labels: ["1★", "2★", "3★", "4★", "5★"],
+      datasets: [
+        { label: "Berlin (43 reviews)", data: [16, 0, 2, 2, 23], backgroundColor: IU_CYAN, borderWidth: 0 },
+        { label: "Bad Honnef (42 reviews)", data: [34, 1, 2, 1, 4], backgroundColor: "#CF222E", borderWidth: 0 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { position: "bottom", labels: { font: { size: 10 }, boxWidth: 12 } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.raw + " reviews" } } },
+      scales: { x: { ticks: { font: { size: 11 } }, grid: { display: false } }, y: { ticks: { font: { size: 10 } }, grid: { color: "#F0F0F0" } } }
+    }
+  });
+
+  // Rating trend
+  dc("ratingTrendChart");
+  const c8 = document.getElementById("ratingTrendChart");
+  if (c8) charts.ratingTrendChart = new Chart(c8, {
+    type: "line",
+    data: {
+      labels: ["Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26"],
+      datasets: [{ label: "Monthly Ø rating", data: [2.8, 1.6, 1.8, 2.9, 2.0, 2.1], borderColor: IU_CYAN, backgroundColor: "rgba(0,249,255,0.12)", fill: true, tension: 0.35, pointBackgroundColor: IU_BLACK, pointRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1000 },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => "Ø " + c.raw + " / 5.0" } } },
+      scales: { x: { ticks: { font: { size: 10 } }, grid: { display: false } }, y: { min: 1, max: 5, ticks: { font: { size: 10 } }, grid: { color: "#F0F0F0" } } }
+    }
+  });
+}
+
+function animateProgress() {
+  document.querySelectorAll(".anim-progress").forEach(el => {
+    const t = el.style.getPropertyValue("--target") || "50%";
+    el.style.width = t;
+  });
+}
+
+function initAnimations() {
+  buildFunnel();
+  animateProgress();
+  initCharts();
+}
+
+document.addEventListener("DOMContentLoaded", () => setTimeout(initAnimations, 350));
+</script>
+</body>
+</html>
